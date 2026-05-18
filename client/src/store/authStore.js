@@ -96,22 +96,25 @@ const useAuthStore = create((set, get) => ({
   // Tailored themes actions
   toggleTheme: () => set((state) => {
     const nextTheme = state.theme === 'light' ? 'dark' : 'light';
-    if (nextTheme === 'dark') {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-    }
+    try { localStorage.setItem('cb_theme', nextTheme); } catch (_) {}
+    document.documentElement.classList.toggle('dark', nextTheme === 'dark');
     return { theme: nextTheme };
   }),
 
   setTheme: (theme) => set(() => {
-    if (theme === 'dark') {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-    }
+    try { localStorage.setItem('cb_theme', theme); } catch (_) {}
+    document.documentElement.classList.toggle('dark', theme === 'dark');
     return { theme };
   }),
+
+  initTheme: () => {
+    try {
+      const saved = localStorage.getItem('cb_theme');
+      const preferred = saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      document.documentElement.classList.toggle('dark', preferred === 'dark');
+      set({ theme: preferred });
+    } catch (_) {}
+  },
 }));
 
 export default useAuthStore;

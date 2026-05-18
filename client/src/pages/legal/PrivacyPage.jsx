@@ -1,5 +1,4 @@
 import React from 'react';
-import WebsiteLayout from '../../layouts/WebsiteLayout';
 
 const PrivacyPage = () => {
   const sections = [
@@ -19,7 +18,7 @@ const PrivacyPage = () => {
   };
 
   return (
-    <WebsiteLayout>
+    <>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 text-left">
         
         {/* Title Header */}
@@ -149,7 +148,7 @@ const PrivacyPage = () => {
         </div>
 
       </div>
-    </WebsiteLayout>
+    </>
   );
 };
 

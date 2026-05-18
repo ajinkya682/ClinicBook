@@ -7,7 +7,6 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { GoogleMap, LoadScript, MarkerF } from '@react-google-maps/api';
 import toast from 'react-hot-toast';
 import { MapPin, Phone, Mail, Clock, MessageSquare, CheckCircle, ArrowRight } from 'lucide-react';
-import WebsiteLayout from '../../layouts/WebsiteLayout';
 
 // 1. Zod Form Validation Schema matching requirements
 const contactFormSchema = z.object({
@@ -81,7 +80,7 @@ const ContactPage = () => {
   ];
 
   return (
-    <WebsiteLayout>
+    <>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 text-left bg-white dark:bg-slate-900 transition-colors duration-300">
         
         {/* Title Header */}
@@ -361,7 +360,7 @@ const ContactPage = () => {
         </div>
 
       </div>
-    </WebsiteLayout>
+    </>
   );
 };
 

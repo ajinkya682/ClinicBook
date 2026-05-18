@@ -1,284 +1,454 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Calendar, Bot, Video, ShieldCheck, Cpu, ArrowRight } from 'lucide-react';
+import {
+  Calendar, MessageSquare, Video, FolderOpen, Bot,
+  Check, ChevronRight, Activity, Shield, Clock,
+} from 'lucide-react';
+import AnimatedSection from '../../../components/ui/AnimatedSection';
+import Badge from '../../../components/ui/Badge';
 
-const FeaturesSection = () => {
-  const [activeTab, setActiveTab] = useState(0);
+/* ─── Feature data ──────────────────────────────────────────────── */
+const features = [
+  {
+    id: 'realtime',
+    tab: 'Real-time Booking',
+    icon: Calendar,
+    color: 'teal',
+    label: 'Live Availability',
+    title: 'Book the Moment a Slot Opens',
+    description:
+      'Real-time slot visibility means no double-bookings and no outdated calendars. See what\'s available right now and lock your appointment in under 2 minutes.',
+    stats: [
+      { value: '14 days', label: 'Advance booking' },
+      { value: '2 min', label: 'Avg booking time' },
+      { value: '99.9%', label: 'Uptime SLA' },
+    ],
+    bullets: [
+      'Live slot updates every 30 seconds',
+      'Date, time & doctor preference filters',
+      'Instant SMS + WhatsApp confirmation',
+      'Rescheduling with one tap',
+    ],
+  },
+  {
+    id: 'whatsapp',
+    tab: 'WhatsApp Bot',
+    icon: MessageSquare,
+    color: 'emerald',
+    label: 'AI-Powered Booking',
+    title: 'Book via WhatsApp — Zero App Install',
+    description:
+      'Our AI booking bot handles the entire appointment flow over WhatsApp. It understands natural language in 4 Indian languages.',
+    stats: [
+      { value: '4 langs', label: 'Supported' },
+      { value: '60%', label: 'Bookings via WA' },
+      { value: '<30s', label: 'Booking time' },
+    ],
+    bullets: [
+      'English, Hindi, Marathi, Gujarati',
+      'Intelligent specialty recommendation',
+      'Location-based clinic discovery',
+      'Confirmation & reminder messages',
+    ],
+  },
+  {
+    id: 'video',
+    tab: 'Video Consult',
+    icon: Video,
+    color: 'indigo',
+    label: 'HD Video Consult',
+    title: 'See a Doctor Without Leaving Home',
+    description:
+      'End-to-end encrypted HD video consultations with HIPAA-compliant infrastructure. Receive digital prescriptions and lab referrals instantly.',
+    stats: [
+      { value: 'HD Live', label: 'Video quality' },
+      { value: 'E2E', label: 'Encryption' },
+      { value: '24/7', label: 'Availability' },
+    ],
+    bullets: [
+      'One-click join, no downloads',
+      'Digital prescriptions post-call',
+      'Screen sharing for reports',
+      'Follow-up reminders built-in',
+    ],
+  },
+  {
+    id: 'records',
+    tab: 'Health Records',
+    icon: FolderOpen,
+    color: 'amber',
+    label: 'Digital Records',
+    title: 'Your Complete Health History in One Place',
+    description:
+      'Prescriptions, lab results, X-rays, and doctor notes — all securely stored and accessible anywhere, forever.',
+    stats: [
+      { value: 'Lifetime', label: 'Storage' },
+      { value: '256-bit', label: 'AES Encryption' },
+      { value: '1-click', label: 'Share with doctor' },
+    ],
+    bullets: [
+      'Automatic prescription capture',
+      'PDF download & sharing',
+      'Lab result trend graphs',
+      'Family member profiles',
+    ],
+  },
+  {
+    id: 'ai',
+    tab: 'AI Assistant',
+    icon: Bot,
+    color: 'rose',
+    label: 'Powered by Gemini',
+    title: 'AI That Actually Understands Your Health',
+    description:
+      'Describe symptoms in plain language and get specialist recommendations, risk assessments, and preventive tips — powered by Google Gemini.',
+    stats: [
+      { value: 'Gemini', label: 'AI engine' },
+      { value: '200+', label: 'Conditions mapped' },
+      { value: 'Private', label: 'Never stored' },
+    ],
+    bullets: [
+      'Symptom checker & triage',
+      'Doctor specialty recommendation',
+      'Drug interaction checker',
+      'Post-visit health summary',
+    ],
+  },
+];
 
-  const features = [
-    {
-      id: 'slots',
-      icon: <Calendar className="h-6 w-6" />,
-      title: 'Real-Time Slots Tracking',
-      tagline: 'Lock Slots Instantly',
-      desc: 'No more waiting rooms or overlapping time slots. Our live calendar tracking lets patients view exact real-time physician schedules and book a direct, guaranteed meeting slot within seconds.',
-      color: 'from-teal-600 to-emerald-600',
-      tabColor: 'text-teal-600 border-teal-500 bg-teal-50/50 dark:bg-teal-950/20 dark:text-teal-400',
-      mockup: (
-        <div className="w-full bg-slate-900 border border-slate-800 rounded-3xl p-5 text-left text-xs text-slate-400 space-y-4">
-          <div className="flex justify-between items-center border-b border-slate-800 pb-3">
-            <span className="font-bold text-white">Select Appointment Date</span>
-            <span className="text-[10px] text-teal-400 bg-teal-950/80 px-2 py-0.5 rounded border border-teal-900 font-bold">Today</span>
-          </div>
-          <div className="grid grid-cols-4 gap-2">
-            {['09:00 AM', '10:00 AM', '11:00 AM', '12:00 PM', '02:00 PM', '03:00 PM', '04:00 PM', '05:00 PM'].map((time, idx) => (
-              <div
-                key={time}
-                className={`py-2 px-1 text-center rounded-lg border font-bold cursor-pointer transition-all ${
-                  idx === 2
-                    ? 'bg-teal-500 border-teal-500 text-white shadow-md shadow-teal-500/20'
-                    : 'bg-slate-950 border-slate-800 hover:border-teal-500/35'
-                }`}
-              >
-                {time}
-              </div>
-            ))}
-          </div>
-          <div className="bg-slate-950 border border-slate-850 rounded-xl p-3.5 flex items-center justify-between">
-            <div>
-              <p className="font-bold text-white">Dr. Priya Sharma</p>
-              <p className="text-[10px]">Cardiology Specialist</p>
-            </div>
-            <span className="text-[10px] text-emerald-400 font-bold bg-emerald-950/60 px-2.5 py-1 rounded-lg border border-emerald-900">
-              Direct Slot Secured
-            </span>
-          </div>
-        </div>
-      ),
-    },
-    {
-      id: 'whatsapp',
-      icon: <Bot className="h-6 w-6" />,
-      title: 'WhatsApp Automation Bot',
-      tagline: 'Skip Forms & Login Screens',
-      desc: 'Book, cancel, reschedule, and retrieve digital prescriptions directly from WhatsApp. Our super-smart clinical assistant automated chatbot does all the heavy lifting via direct chatting.',
-      color: 'from-emerald-600 to-teal-600',
-      tabColor: 'text-emerald-600 border-emerald-500 bg-emerald-50/50 dark:bg-emerald-950/20 dark:text-emerald-400',
-      mockup: (
-        <div className="w-full bg-slate-950 border border-slate-800 rounded-3xl p-5 text-left text-xs space-y-4 max-w-sm mx-auto shadow-2xl relative">
-          {/* Header Bar */}
-          <div className="flex items-center gap-3 border-b border-slate-900 pb-3">
-            <div className="h-8 w-8 rounded-full bg-emerald-500 flex items-center justify-center font-bold text-white text-[10px]">
-              CB
-            </div>
-            <div>
-              <h5 className="font-bold text-white text-[11px]">ClinicBook Assistant</h5>
-              <p className="text-[9px] text-emerald-400 font-semibold">&bull; Online</p>
-            </div>
-          </div>
-          
-          {/* Chat Messages */}
-          <div className="space-y-3 pt-2">
-            <div className="bg-slate-900 border border-slate-850 p-2.5 rounded-2xl rounded-tl-none max-w-[80%] text-slate-300">
-              Hi Rahul! Please reply with <strong>"1"</strong> to book an appointment, or <strong>"2"</strong> to view your prescription history.
-            </div>
-            <div className="bg-emerald-600 text-white p-2.5 rounded-2xl rounded-tr-none max-w-[30%] ml-auto text-right font-bold">
-              1
-            </div>
-            <div className="bg-slate-900 border border-slate-850 p-2.5 rounded-2xl rounded-tl-none max-w-[80%] text-slate-300">
-              Dr. Priya Sharma is available today at <strong>11:00 AM</strong>. Confirm booking? Reply <strong>"YES"</strong>.
-            </div>
-          </div>
-        </div>
-      ),
-    },
-    {
-      id: 'video',
-      icon: <Video className="h-6 w-6" />,
-      title: 'HD Video Consultations',
-      tagline: 'Connect Instantly Anywhere',
-      desc: 'Seamless, high-fidelity tele-health consults integrated directly inside your browser. No extra app downloads required. Backed by absolute privacy encrypts and dynamic bandwidth adaptations.',
-      color: 'from-blue-600 to-teal-600',
-      tabColor: 'text-blue-600 border-blue-500 bg-blue-50/50 dark:bg-blue-950/20 dark:text-blue-400',
-      mockup: (
-        <div className="w-full bg-slate-900 border border-slate-800 rounded-3xl overflow-hidden shadow-2xl relative aspect-video flex flex-col justify-between p-4">
-          {/* Stream Overlay Background mock */}
-          <div className="absolute inset-0 bg-slate-850 flex items-center justify-center z-0">
-            <Video className="h-12 w-12 text-slate-700 animate-pulse" />
-          </div>
-          
-          {/* Active Call UI Headers */}
-          <div className="flex justify-between items-center z-10 w-full">
-            <span className="text-[10px] bg-red-600 text-white font-bold px-2 py-0.5 rounded-md flex items-center gap-1.5 shadow">
-              <span className="h-1.5 w-1.5 rounded-full bg-white animate-ping" />
-              LIVE consultation
-            </span>
-            <span className="text-[10px] text-white font-bold bg-slate-950/80 px-2 py-1 rounded-md">
-              Dr. Priya Sharma (08:42)
-            </span>
-          </div>
+const colorMap = {
+  teal:    { bg: 'bg-teal-50 dark:bg-teal-950/30', text: 'text-teal-600 dark:text-teal-400', activeText: 'text-white', inactiveText: 'text-zinc-600 dark:text-zinc-400', badge: 'teal', check: 'text-teal-500', border: 'border-teal-500' },
+  emerald: { bg: 'bg-emerald-50 dark:bg-emerald-950/30', text: 'text-emerald-600 dark:text-emerald-400', activeText: 'text-white', inactiveText: 'text-zinc-600 dark:text-zinc-400', badge: 'success', check: 'text-emerald-500', border: 'border-emerald-500' },
+  indigo:  { bg: 'bg-indigo-50 dark:bg-indigo-950/30', text: 'text-indigo-600 dark:text-indigo-400', activeText: 'text-white', inactiveText: 'text-zinc-600 dark:text-zinc-400', badge: 'indigo', check: 'text-indigo-500', border: 'border-indigo-500' },
+  amber:   { bg: 'bg-amber-50 dark:bg-amber-950/30', text: 'text-amber-600 dark:text-amber-400', activeText: 'text-white', inactiveText: 'text-zinc-600 dark:text-zinc-400', badge: 'warning', check: 'text-amber-500', border: 'border-amber-500' },
+  rose:    { bg: 'bg-rose-50 dark:bg-rose-950/30', text: 'text-rose-600 dark:text-rose-400', activeText: 'text-white', inactiveText: 'text-zinc-600 dark:text-zinc-400', badge: 'error', check: 'text-rose-500', border: 'border-rose-500' },
+};
 
-          {/* Local participant mock feed */}
-          <div className="absolute right-4 bottom-14 h-20 w-28 bg-slate-950 border border-slate-800 rounded-xl overflow-hidden shadow-lg z-10 flex items-center justify-center">
-            <span className="text-[9px] font-bold text-slate-500">Rahul (Patient)</span>
-          </div>
-
-          {/* Actions controls toolbar */}
-          <div className="flex justify-center gap-4 z-10 w-full pt-16">
-            <div className="h-8 w-8 rounded-full bg-slate-950/90 border border-slate-800 text-white flex items-center justify-center font-bold">Mute</div>
-            <div className="h-8 w-8 rounded-full bg-red-600 text-white flex items-center justify-center font-bold">End</div>
-            <div className="h-8 w-8 rounded-full bg-slate-950/90 border border-slate-800 text-white flex items-center justify-center font-bold">Cam</div>
-          </div>
-        </div>
-      ),
-    },
-    {
-      id: 'vault',
-      icon: <ShieldCheck className="h-6 w-6" />,
-      title: 'Secure Digital Records Vault',
-      tagline: '256-bit AES Encryption',
-      desc: 'All prescriptions, diagnoses, lab reports, and billing slips are automatically organized in an elegant, private vault. Access your medical record timeline at any moment with single-click downloads.',
-      color: 'from-teal-600 to-indigo-600',
-      tabColor: 'text-teal-600 border-teal-500 bg-teal-50/50 dark:bg-teal-950/20 dark:text-teal-400',
-      mockup: (
-        <div className="w-full bg-slate-900 border border-slate-800 rounded-3xl p-5 text-left text-xs space-y-4">
-          <div className="flex justify-between items-center border-b border-slate-800 pb-3">
-            <span className="font-bold text-white">Digital Health Records</span>
-            <span className="text-[9px] text-teal-400 font-bold bg-teal-950/80 px-2.5 py-0.5 rounded border border-teal-900">Encrypted</span>
-          </div>
-          <div className="space-y-2">
-            {[
-              { name: 'Dr. Sharma - Cardiac Report.pdf', size: '1.2 MB', date: 'May 18, 2026' },
-              { name: 'Prescription - Ortho Consultation.pdf', size: '480 KB', date: 'May 10, 2026' },
-              { name: 'Blood Diagnosis Panel.pdf', size: '2.4 MB', date: 'Apr 24, 2026' },
-            ].map((doc, idx) => (
-              <div key={idx} className="bg-slate-950 border border-slate-850 rounded-xl p-3 flex items-center justify-between hover:border-teal-500/20 cursor-pointer">
-                <div>
-                  <p className="font-bold text-slate-200">{doc.name}</p>
-                  <p className="text-[10px] text-slate-500 font-semibold">{doc.date} &bull; {doc.size}</p>
-                </div>
-                <span className="text-[10px] text-teal-400 font-bold hover:underline">Download</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      ),
-    },
-    {
-      id: 'ai',
-      icon: <Cpu className="h-6 w-6" />,
-      title: 'AI Specialty Diagnostic Assistant',
-      tagline: 'Natural Language Analyzer',
-      desc: 'Unsure which doctor specialty you need to book? Speak to our AI assistant. Simply outline your symptoms in plain terms and let our NLP model accurately guide you to the perfect expert specialization.',
-      color: 'from-indigo-600 to-teal-600',
-      tabColor: 'text-indigo-600 border-indigo-500 bg-indigo-50/50 dark:bg-indigo-950/20 dark:text-indigo-400',
-      mockup: (
-        <div className="w-full bg-slate-950 border border-slate-800 rounded-3xl p-5 text-left text-xs space-y-4">
-          <div className="flex justify-between items-center border-b border-slate-900 pb-3">
-            <span className="font-bold text-white flex items-center gap-1.5">
-              <Cpu className="h-4 w-4 text-indigo-400" />
-              Symptom Smart Scanner
-            </span>
-            <span className="text-[9px] text-indigo-400 bg-indigo-950/80 px-2 py-0.5 rounded border border-indigo-900 font-bold">AI Active</span>
-          </div>
-          <div className="space-y-3">
-            <div className="bg-slate-900/60 border border-slate-850 p-3 rounded-xl">
-              <span className="text-[9px] text-slate-500 font-bold uppercase block mb-1">Your symptoms inputs</span>
-              <p className="text-slate-300 italic font-medium leading-relaxed">"I have a mild chest squeeze after climbing steps, accompanied by shortness of breath."</p>
-            </div>
-            <div className="bg-indigo-950/40 border border-indigo-900/50 rounded-xl p-3.5 text-indigo-300 space-y-1">
-              <span className="text-[9px] text-indigo-400 font-extrabold uppercase">Recommended Specialization</span>
-              <p className="font-bold text-white text-sm">Cardiology (98% match probability)</p>
-              <p className="text-[10px] text-slate-400 leading-normal pt-1">Symptoms indicate potential cardiovascular loading. Prompt clinical review by an active Cardiologist is recommended.</p>
-            </div>
-          </div>
-        </div>
-      ),
-    },
+/* ─── Realtime Slot Picker visual with blinking state (Prompt 4) ──────── */
+const RealtimeBookingVisual = ({ c }) => {
+  const defaultSlots = [
+    { time: '9:00 AM', status: 'available' },
+    { time: '10:30 AM', status: 'available' },
+    { time: '11:00 AM', status: 'available' },
+    { time: '2:00 PM', status: 'available' },
+    { time: '3:30 PM', status: 'available' },
+    { time: '4:00 PM', status: 'available' }
   ];
+  
+  const [slots, setSlots] = useState(defaultSlots);
+  const [flashingIndex, setFlashingIndex] = useState(null);
+
+  useEffect(() => {
+    // Animation loop where slots flash amber and then mark as "Booked"
+    const interval = setInterval(() => {
+      // Pick a random available slot
+      const availableIndices = slots
+        .map((s, idx) => (s.status === 'available' ? idx : null))
+        .filter((v) => v !== null);
+
+      if (availableIndices.length === 0) {
+        // Reset all back to available
+        setSlots(defaultSlots);
+        setFlashingIndex(null);
+        return;
+      }
+
+      const targetIdx = availableIndices[Math.floor(Math.random() * availableIndices.length)];
+      
+      // Stage 1: Flash amber
+      setFlashingIndex(targetIdx);
+      
+      // Stage 2: Mark as booked after 1s
+      setTimeout(() => {
+        setSlots((prev) =>
+          prev.map((s, idx) =>
+            idx === targetIdx ? { ...s, status: 'booked' } : s
+          )
+        );
+        setFlashingIndex(null);
+      }, 1000);
+
+    }, 3500);
+
+    return () => clearInterval(interval);
+  }, [slots]);
 
   return (
-    <section className="relative bg-slate-50 dark:bg-slate-950 py-24 overflow-hidden border-b border-slate-100 dark:border-slate-900">
-      
-      {/* Decorative Gradients */}
-      <div className="absolute top-[20%] left-[-15%] w-[450px] h-[450px] bg-teal-500/10 dark:bg-teal-500/5 rounded-full blur-[100px] pointer-events-none" />
-      <div className="absolute bottom-[20%] right-[-15%] w-[450px] h-[450px] bg-indigo-500/10 dark:bg-indigo-500/5 rounded-full blur-[100px] pointer-events-none" />
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
-        
-        {/* Section Heading */}
-        <div className="text-center max-w-3xl mx-auto mb-16 space-y-4">
-          <span className="text-xs font-bold text-teal-600 dark:text-teal-400 uppercase tracking-widest bg-teal-50 dark:bg-teal-950/60 px-3 py-1.5 rounded-full border border-teal-200/50 dark:border-teal-900/50">
-            Enterprise Features Depth
-          </span>
-          <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">
-            Designed for Seamless Medical Care Experiences
-          </h2>
-          <p className="text-base text-slate-500 dark:text-slate-400 max-w-xl mx-auto leading-relaxed">
-            Every feature is engineered to remove delays and protect your absolute data privacy.
-          </p>
-        </div>
-
-        {/* Dynamic Responsive Tabbed Selector */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start pt-4">
-          
-          {/* Tabs Listing Column (Left) */}
-          <div className="lg:col-span-5 flex flex-row lg:flex-col gap-3 overflow-x-auto lg:overflow-x-visible pb-4 lg:pb-0 scrollbar-none whitespace-nowrap lg:whitespace-normal">
-            {features.map((feature, idx) => (
-              <button
-                key={feature.id}
-                onClick={() => setActiveTab(idx)}
-                className={`w-full text-left px-5 py-4 border-l-4 rounded-r-2xl flex items-center gap-4 transition-all focus:outline-none flex-shrink-0 lg:flex-shrink ${
-                  activeTab === idx
-                    ? `${feature.tabColor} font-bold shadow-md shadow-slate-100 dark:shadow-none`
-                    : 'text-slate-500 dark:text-slate-400 border-transparent hover:bg-slate-100 dark:hover:bg-slate-900 hover:text-slate-800 dark:hover:text-slate-200'
-                }`}
-              >
-                <div className={`p-2.5 rounded-xl border ${
-                  activeTab === idx
-                    ? 'bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-800 shadow-sm'
-                    : 'bg-transparent border-transparent'
-                }`}>
-                  {feature.icon}
-                </div>
-                <div>
-                  <h4 className="text-base leading-snug">{feature.title}</h4>
-                  <span className="text-[10px] text-slate-400 block font-semibold lg:mt-0.5">{feature.tagline}</span>
-                </div>
-              </button>
-            ))}
+    <div className="p-6 space-y-4">
+      {/* Date selector header mockup */}
+      <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-none snap-x select-none">
+        {['Mon 12', 'Tue 13', 'Wed 14', 'Thu 15', 'Fri 16'].map((d, i) => (
+          <div
+            key={d}
+            className={`flex-shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold text-center snap-center ${
+              i === 2
+                ? 'bg-teal-600 text-white shadow-md'
+                : 'bg-zinc-50 dark:bg-zinc-900 border border-zinc-150 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400'
+            }`}
+          >
+            {d}
           </div>
+        ))}
+      </div>
 
-          {/* Active Feature Showcase viewport Column (Right) */}
-          <div className="lg:col-span-7">
-            <div className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-3xl p-8 shadow-xl flex flex-col md:flex-row items-center gap-10 min-h-[400px]">
-              
-              <div className="text-left space-y-6 md:w-1/2">
-                <span className="text-xs font-bold text-teal-600 dark:text-teal-400 uppercase tracking-widest">
-                  {features[activeTab].tagline}
-                </span>
-                <h3 className="text-2xl font-extrabold text-slate-900 dark:text-white leading-tight">
-                  {features[activeTab].title}
-                </h3>
-                <p className="text-sm sm:text-base text-slate-500 dark:text-slate-400 leading-relaxed">
-                  {features[activeTab].desc}
-                </p>
-                <button className="inline-flex items-center gap-2 text-sm font-bold text-teal-600 dark:text-teal-400 group hover:underline">
-                  Get Started With Feature
-                  <ArrowRight className="h-4 w-4 group-hover:translate-x-1.5 transition-transform" />
-                </button>
+      {/* Grid of interactive slot cards */}
+      <div className="grid grid-cols-3 gap-2.5">
+        {slots.map((slot, i) => {
+          const isFlashing = flashingIndex === i;
+          const isBooked = slot.status === 'booked';
+          
+          return (
+            <div
+              key={slot.time}
+              className={`px-3 py-3 rounded-xl text-xs font-bold text-center border transition-all duration-300 relative ${
+                isFlashing
+                  ? 'border-amber-400 bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 scale-[1.03] animate-pulse'
+                  : isBooked
+                  ? 'border-zinc-200 dark:border-zinc-800 text-zinc-400 dark:text-zinc-650 bg-zinc-50/50 dark:bg-zinc-900/10 line-through select-none'
+                  : 'border-teal-200/60 dark:border-teal-900/60 text-teal-600 dark:text-teal-400 bg-teal-50/50 dark:bg-teal-950/30 hover:bg-teal-50 dark:hover:bg-teal-950/60 cursor-pointer'
+              }`}
+            >
+              {isFlashing ? 'Booking...' : isBooked ? 'Booked' : slot.time}
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="flex items-center gap-2 text-[10px] text-zinc-400 font-bold select-none pt-1">
+        <Activity className="h-3.5 w-3.5 text-teal-550 animate-pulse" />
+        <span>Updates in real-time · Slots secure instantly</span>
+      </div>
+    </div>
+  );
+};
+
+/* ─── Feature visual mockups ─────────────────────────────────────── */
+const FeatureVisual = ({ featureId, color }) => {
+  const c = colorMap[color];
+
+  if (featureId === 'realtime') {
+    return <RealtimeBookingVisual c={c} />;
+  }
+
+  if (featureId === 'video') {
+    return (
+      <div className="p-4 space-y-3.5">
+        <div className="relative bg-zinc-900 rounded-2xl overflow-hidden aspect-video shadow-inner">
+          <div className="absolute inset-0 flex items-center justify-center bg-radial-gradient">
+            <div className="text-center z-10">
+              <div className="w-16 h-16 rounded-full bg-gradient-to-br from-indigo-500 to-teal-505 flex items-center justify-center text-white font-extrabold text-lg mx-auto mb-2 shadow-lg border-2 border-white/20">
+                Dr
               </div>
-
-              {/* Animate Viewport display mockups */}
-              <div className="md:w-1/2 w-full flex items-center justify-center">
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={activeTab}
-                    initial={{ opacity: 0, scale: 0.95 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.95 }}
-                    transition={{ duration: 0.3 }}
-                    className="w-full flex justify-center"
-                  >
-                    {features[activeTab].mockup}
-                  </motion.div>
-                </AnimatePresence>
-              </div>
-
+              <p className="text-white text-xs font-extrabold">Dr. Priya Sharma</p>
+              <p className="text-zinc-400 text-[9px] font-bold">Cardiologist · Apollo Clinics</p>
             </div>
           </div>
-
+          <div className="absolute bottom-3 left-3 bg-black/60 backdrop-blur-md rounded-lg px-2 py-0.5 text-[9px] text-white font-mono font-bold select-none">
+            12:34
+          </div>
+          <div className="absolute bottom-3 right-3 flex items-center gap-1.5 bg-emerald-500/90 rounded-full px-2.5 py-0.5 border border-emerald-450/40">
+            <span className="w-1.5 h-1.5 bg-white rounded-full animate-ping" />
+            <span className="text-[9px] text-white font-extrabold">HD LIVE</span>
+          </div>
         </div>
+        <div className="flex justify-center gap-3">
+          {[{ icon: '🎙', label: 'Mute' }, { icon: '📷', label: 'Camera' }, { icon: '📞', label: 'End', red: true }].map(({ icon, label, red }) => (
+            <button
+              key={label}
+              className={`flex flex-col items-center gap-0.5 px-4 py-2 rounded-xl text-[9px] font-extrabold transition-all duration-200 ${
+                red
+                  ? 'bg-rose-500 hover:bg-rose-600 text-white shadow-md'
+                  : 'bg-zinc-50 dark:bg-zinc-900 border border-zinc-150 dark:border-zinc-800 text-zinc-650 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800'
+              }`}
+            >
+              <span className="text-sm">{icon}</span>
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (featureId === 'ai') {
+    const aiMessages = [
+      { from: 'user', text: 'I have sharp chest pain when walking up-hill.' },
+      { from: 'ai', text: 'Gemini Assist: This describes cardiac exertion symptoms. Based on high matching reviews, here are certified cardiologists with direct slot availability:' },
+    ];
+    return (
+      <div className="p-4 space-y-3">
+        {aiMessages.map((msg, i) => (
+          <div key={i} className={`flex ${msg.from === 'user' ? 'justify-end' : 'justify-start'}`}>
+            <div className={`max-w-[85%] px-3.5 py-2.5 rounded-2xl text-[11px] leading-relaxed font-semibold ${msg.from === 'user' ? 'bg-teal-600 text-white rounded-br-none text-right' : 'bg-zinc-50 dark:bg-zinc-900 border border-zinc-150 dark:border-zinc-800 text-zinc-750 dark:text-zinc-300 rounded-bl-none text-left'}`}>
+              {msg.text}
+            </div>
+          </div>
+        ))}
+        <div className="space-y-2">
+          {['Dr. Priya Sharma · Cardiology · 4.9★', 'Dr. Ravi Kumar · Cardiology · 4.7★'].map((doc, i) => (
+            <motion.div
+              key={doc}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.4 + i * 0.2 }}
+              className="flex items-center justify-between bg-white dark:bg-zinc-950 border border-zinc-100 dark:border-zinc-850 rounded-xl px-3.5 py-2.5 shadow-sm"
+            >
+              <span className="text-[10px] text-zinc-700 dark:text-zinc-300 font-extrabold">{doc}</span>
+              <button className="text-[10px] font-black text-teal-600 dark:text-teal-400 hover:underline">Book →</button>
+            </motion.div>
+          ))}
+        </div>
+        <div className="flex items-center gap-2 text-[9px] text-zinc-400 font-bold select-none pt-1">
+          <Bot className="h-3.5 w-3.5 text-rose-500 animate-pulse" />
+          <span>HIPAA Secure · Powered by Google Gemini AI</span>
+        </div>
+      </div>
+    );
+  }
+
+  /* Default generic visual */
+  const Icon = features.find(f => f.id === featureId)?.icon ?? Calendar;
+  return (
+    <div className="p-8 flex flex-col items-center justify-center h-full text-center gap-4">
+      <div className={`p-6 rounded-3xl ${c.bg}`}>
+        <Icon className={`h-12 w-12 ${c.text}`} />
+      </div>
+      <div className="flex flex-wrap gap-2 justify-center">
+        {[<Shield key="s" className="h-3.5 w-3.5" />, <Clock key="c" className="h-3.5 w-3.5" />, <Check key="ch" className="h-3.5 w-3.5" />].map((icon, i) => (
+          <span key={i} className={`flex items-center gap-1 px-3 py-1.5 rounded-full text-[10px] font-bold ${c.bg} ${c.text}`}>
+            {icon} Enterprise Standard
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+/* ─── FeaturesSection ────────────────────────────────────────────── */
+const FeaturesSection = () => {
+  const [activeTab, setActiveTab] = useState(0);
+  const feature = features[activeTab];
+  const c = colorMap[feature.color];
+
+  return (
+    <section className="py-24 bg-white dark:bg-darkBase relative" id="features">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+        {/* Header */}
+        <AnimatedSection direction="up" className="text-center mb-16 space-y-4">
+          <span className="inline-block px-3 py-1 rounded-full text-xs font-bold uppercase tracking-widest text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200/50 dark:border-indigo-800/40">
+            Advanced Platform
+          </span>
+          <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-zinc-900 dark:text-white max-w-xl mx-auto leading-tight">
+            Everything You Need for{' '}
+            <span className="bg-gradient-to-r from-indigo-500 to-teal-500 bg-clip-text text-transparent font-black">
+              Modern Healthcare
+            </span>
+          </h2>
+          <p className="text-zinc-500 dark:text-zinc-400 max-w-md mx-auto">
+            Five powerful features, one unified premium healthcare dashboard.
+          </p>
+        </AnimatedSection>
+
+        {/* Tab strip - Horizontal Scroll, Snap align and Sliding Indicator (Prompt 4) */}
+        <div className="relative mb-16 flex overflow-x-auto scrollbar-none snap-x snap-mandatory px-4 md:px-0">
+          <div className="flex gap-1.5 mx-auto p-1.5 bg-zinc-50 dark:bg-zinc-900/60 rounded-2xl border border-zinc-150 dark:border-zinc-800/80">
+            {features.map((f, i) => {
+              const Icon = f.icon;
+              const isActive = activeTab === i;
+              return (
+                <button
+                  key={f.id}
+                  onClick={() => setActiveTab(i)}
+                  className={`relative flex items-center gap-2 px-5 py-3 rounded-xl text-xs font-bold whitespace-nowrap transition-all duration-300 snap-center ${
+                    isActive
+                      ? 'text-white'
+                      : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
+                  }`}
+                >
+                  <Icon className="h-4 w-4" />
+                  <span>{f.tab}</span>
+
+                  {/* Framer motion sliding layout indicator background */}
+                  {isActive && (
+                    <motion.div
+                      layoutId="activeFeatureTabIndicator"
+                      transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                      className="absolute inset-0 bg-gradient-to-r from-teal-500 to-indigo-600 rounded-xl -z-10 shadow-md"
+                    />
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Feature content block */}
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={feature.id}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -20 }}
+            transition={{ duration: 0.3, ease: 'easeOut' }}
+            className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center"
+          >
+            {/* Text details side */}
+            <div className="space-y-8 order-2 lg:order-1 text-left">
+              <div>
+                <Badge variant={c.badge} className="mb-4 font-black tracking-widest">{feature.label}</Badge>
+                <h3 className="text-3xl font-extrabold text-zinc-900 dark:text-white leading-tight">{feature.title}</h3>
+                <p className="text-zinc-500 dark:text-zinc-400 mt-3 leading-relaxed text-sm">{feature.description}</p>
+              </div>
+
+              {/* Premium structured micro-stats card grid (Prompt 4) */}
+              <div className="grid grid-cols-3 gap-3.5">
+                {feature.stats.map((s) => (
+                  <div
+                    key={s.label}
+                    className="p-3.5 rounded-2xl bg-zinc-50/50 dark:bg-zinc-900/30 border border-zinc-150/70 dark:border-zinc-800/80 shadow-[inset_0_1px_2px_rgba(0,0,0,0.02)] text-center relative group overflow-hidden"
+                  >
+                    {/* Glowing thin active border effect */}
+                    <div className="absolute inset-0 border border-teal-500/10 dark:border-teal-400/5 rounded-2xl group-hover:border-teal-500/30 transition-all duration-300" />
+                    <p className={`text-base sm:text-lg font-black leading-none ${c.text}`}>{s.value}</p>
+                    <p className="text-[9px] text-zinc-400 dark:text-zinc-500 mt-1.5 font-bold uppercase tracking-wider">{s.label}</p>
+                  </div>
+                ))}
+              </div>
+
+              {/* Bullets feature list */}
+              <ul className="space-y-3.5">
+                {feature.bullets.map((b, i) => (
+                  <motion.li
+                    key={b}
+                    initial={{ opacity: 0, x: -12 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: i * 0.08 }}
+                    className="flex items-center gap-3.5"
+                  >
+                    <div className={`p-0.5 rounded-full ${c.bg}`}>
+                      <Check className={`h-3.5 w-3.5 flex-shrink-0 ${c.check}`} />
+                    </div>
+                    <span className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">{b}</span>
+                  </motion.li>
+                ))}
+              </ul>
+
+              {/* CTA interactive element */}
+              <div className="pt-2">
+                <button className={`flex items-center gap-2 text-xs font-bold uppercase tracking-wider ${c.text} group hover:underline`}>
+                  <span>Try {feature.tab}</span>
+                  <ChevronRight className="h-4.5 w-4.5 transition-transform group-hover:translate-x-1" />
+                </button>
+              </div>
+            </div>
+
+            {/* Premium mock-UI viewer side */}
+            <div className={`order-1 lg:order-2 rounded-3xl border border-zinc-150/70 dark:border-zinc-800 bg-white dark:bg-zinc-950 shadow-xl overflow-hidden min-h-[350px] flex flex-col justify-center`}>
+              <FeatureVisual featureId={feature.id} color={feature.color} />
+            </div>
+          </motion.div>
+        </AnimatePresence>
 
       </div>
     </section>

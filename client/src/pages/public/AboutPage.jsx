@@ -2,7 +2,6 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { ShieldCheck, Heart, Eye, Award, Users, Activity } from 'lucide-react';
-import WebsiteLayout from '../../layouts/WebsiteLayout';
 
 const AboutPage = () => {
   const navigate = useNavigate();
@@ -103,7 +102,7 @@ const AboutPage = () => {
   ];
 
   return (
-    <WebsiteLayout>
+    <>
       <div className="relative overflow-hidden bg-white dark:bg-slate-900">
         
         {/* 1. Full-Width Hero Section */}
@@ -410,7 +409,7 @@ const AboutPage = () => {
         </section>
 
       </div>
-    </WebsiteLayout>
+    </>
   );
 };
 

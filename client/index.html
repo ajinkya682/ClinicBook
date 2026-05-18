@@ -1,10 +1,76 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-IN">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>client</title>
+
+    <!-- Primary SEO -->
+    <title>ClinicBook — Book Doctor Appointments Instantly</title>
+    <meta name="description" content="Book verified doctor appointments in India. Real-time slots, video consultations, WhatsApp booking, and AI-powered health guidance. No waiting rooms, no paperwork." />
+    <meta name="theme-color" content="#0EA5E9" />
+    <meta name="application-name" content="ClinicBook" />
+    <meta name="apple-mobile-web-app-title" content="ClinicBook" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="shortcut icon" href="/favicon.ico" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.json" />
+
+    <!-- Open Graph fallback (react-helmet-async overrides per page) -->
+    <meta property="og:site_name" content="ClinicBook" />
+    <meta property="og:locale" content="en_IN" />
+
+    <!-- Preconnect for fonts & CDN -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="dns-prefetch" href="//res.cloudinary.com" />
+
+    <!--
+      Google Fonts — Inter (body) + JetBrains Mono (code)
+      display=swap ensures no invisible text during font load.
+    -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,300..900;1,14..32,300..700&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!--
+      ╔══════════════════════════════════════════════════════════════╗
+      ║  DARK MODE FLASH PREVENTION — Must be inline, before React  ║
+      ║  Reads localStorage first, falls back to OS preference.     ║
+      ╚══════════════════════════════════════════════════════════════╝
+    -->
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('cb_theme');
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var isDark = stored ? stored === 'dark' : prefersDark;
+          if (isDark) {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
+
+    <!-- Structured data breadcrumb root -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://clinicbook.in"
+        }
+      ]
+    }
+    </script>
   </head>
   <body>
     <div id="root"></div>

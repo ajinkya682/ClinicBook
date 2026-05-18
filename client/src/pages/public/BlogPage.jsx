@@ -3,7 +3,6 @@ import { useSearchParams, useNavigate } from 'react-router-dom';
 import { useInView } from 'react-intersection-observer';
 import axios from 'axios';
 import { Search, BookOpen, Clock, User, ArrowRight } from 'lucide-react';
-import WebsiteLayout from '../../layouts/WebsiteLayout';
 
 // Mock/Simulated default backup articles to guarantee beautiful visual hydration
 const BACKUP_ARTICLES = [
@@ -197,7 +196,7 @@ const BlogPage = () => {
   };
 
   return (
-    <WebsiteLayout>
+    <>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 text-left bg-white dark:bg-slate-900 transition-colors duration-300">
         
         {/* Title Block & Search Box */}
@@ -374,7 +373,7 @@ const BlogPage = () => {
         </div>
 
       </div>
-    </WebsiteLayout>
+    </>
   );
 };
 

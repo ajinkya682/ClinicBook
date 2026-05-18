@@ -3,7 +3,6 @@ import { useParams, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { ArrowLeft, CheckCircle, ThumbsUp, ThumbsDown, Send, MessageSquare } from 'lucide-react';
 import { HELP_CATEGORIES } from './helpContent';
-import WebsiteLayout from '../../layouts/WebsiteLayout';
 
 const HelpArticlePage = () => {
   const { articleSlug } = useParams();
@@ -50,23 +49,21 @@ const HelpArticlePage = () => {
 
   if (!foundArticle) {
     return (
-      <WebsiteLayout>
-        <div className="max-w-xl mx-auto py-24 text-center space-y-6">
-          <h2 className="text-xl font-bold text-slate-900 dark:text-white">Article Not Found</h2>
-          <p className="text-xs text-slate-500">The helper article you are seeking does not exist or has been archived.</p>
-          <button
-            onClick={() => navigate('/help')}
-            className="px-6 py-2.5 bg-teal-600 text-white text-xs font-bold rounded-xl"
-          >
-            Back to Help Center
-          </button>
-        </div>
-      </WebsiteLayout>
+      <div className="max-w-xl mx-auto py-24 text-center space-y-6">
+        <h2 className="text-xl font-bold text-slate-900 dark:text-white">Article Not Found</h2>
+        <p className="text-xs text-slate-500">The helper article you are seeking does not exist or has been archived.</p>
+        <button
+          onClick={() => navigate('/help')}
+          className="px-6 py-2.5 bg-teal-600 text-white text-xs font-bold rounded-xl"
+        >
+          Back to Help Center
+        </button>
+      </div>
     );
   }
 
   return (
-    <WebsiteLayout>
+    <>
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16 text-left bg-white dark:bg-slate-900 transition-colors duration-300 min-h-[60vh]">
         
         {/* Back Link */}
@@ -199,7 +196,7 @@ const HelpArticlePage = () => {
         </div>
 
       </div>
-    </WebsiteLayout>
+    </>
   );
 };
 

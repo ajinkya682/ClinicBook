@@ -8,17 +8,31 @@ module.exports = {
   theme: {
     extend: {
       screens: {
-        'xs': '375px', // Smallest supported phones
+        'xs': '375px',
       },
       colors: {
-        // Custom branding HSL color sheets
+        // Primary brand — Rich Teal
+        clinicTeal: {
+          50:  '#F0FAFFF',
+          100: '#E0F7FF',
+          200: '#BAF0FF',
+          300: '#7DD9F8',
+          400: '#38BEF5',
+          500: '#0EA5E9',
+          600: '#0284C7',
+          700: '#0369A1',
+          800: '#075985',
+          900: '#0C4A6E',
+          950: '#082F49',
+        },
+        // Keep backward-compat alias
         clinicBlue: {
-          50: '#F0F9FF',
+          50:  '#F0F9FF',
           100: '#E0F2FE',
           200: '#BAE6FD',
           300: '#7DD3FC',
           400: '#38BDF8',
-          500: '#0EA5E9', // Primary Sky Blue
+          500: '#0EA5E9',
           600: '#0284C7',
           700: '#0369A1',
           800: '#075985',
@@ -26,12 +40,12 @@ module.exports = {
           950: '#082F49',
         },
         clinicIndigo: {
-          50: '#EEF2FF',
+          50:  '#EEF2FF',
           100: '#E0E7FF',
           200: '#C7D2FE',
           300: '#A5B4FC',
           400: '#818CF8',
-          500: '#6366F1', // Primary Indigo
+          500: '#6366F1',
           600: '#4F46E5',
           700: '#4338CA',
           800: '#3730A3',
@@ -39,12 +53,12 @@ module.exports = {
           950: '#1E1B4B',
         },
         clinicEmerald: {
-          50: '#ECFDF5',
+          50:  '#ECFDF5',
           100: '#D1FAE5',
           200: '#A7F3D0',
           300: '#6EE7B7',
           400: '#34D399',
-          500: '#10B981', // Success / Verified Green
+          500: '#10B981',
           600: '#059669',
           700: '#047857',
           800: '#065F46',
@@ -52,12 +66,12 @@ module.exports = {
           950: '#022C22',
         },
         clinicRose: {
-          50: '#FFF1F2',
+          50:  '#FFF1F2',
           100: '#FFE4E6',
           200: '#FECDD3',
           300: '#FDA4AF',
           400: '#FB7185',
-          500: '#F43F5E', // Accent / Emergency Rose
+          500: '#F43F5E',
           600: '#E11D48',
           700: '#BE123C',
           800: '#9F1239',
@@ -65,77 +79,175 @@ module.exports = {
           950: '#4C0519',
         },
         clinicAmber: {
-          50: '#FFFBEB',
+          50:  '#FFFBEB',
           100: '#FEF3C7',
           200: '#FDE68A',
           300: '#FCD34D',
           400: '#FBBF24',
-          500: '#F59E0B', // Warning / System Amber
+          500: '#F59E0B',
           600: '#D97706',
           700: '#B45309',
           800: '#92400E',
           900: '#78350F',
           950: '#451A03',
         },
-        // Premium Dark mode layout colors
-        darkBg: '#0A0F1E',
+        // Premium dark mode depth hierarchy
+        darkBase:         '#0A0F1E',
+        darkSurface:      '#0D1426',
+        darkElevated:     '#111827',
+        darkBorder:       '#1E293B',
+        darkBorderStrong: '#334155',
+        // Legacy keys kept for compat
+        darkBg:   '#0A0F1E',
         darkCard: '#0D1426',
-        darkBorder: '#1E2A42',
       },
       fontFamily: {
-        sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'sans-serif'],
-        mono: ['JetBrains Mono', 'SFMono-Regular', 'Consolas', 'Liberation Mono', 'Menlo', 'monospace'],
+        sans:    ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'sans-serif'],
+        display: ['Cal Sans', 'Inter', 'system-ui', 'sans-serif'],
+        mono:    ['JetBrains Mono', 'SFMono-Regular', 'Consolas', 'Liberation Mono', 'Menlo', 'monospace'],
+      },
+      fontWeight: {
+        display: '800',
+      },
+      spacing: {
+        px:  '1px',
+        0.5: '2px',
+      },
+      borderRadius: {
+        none:   '0',
+        sm:     '4px',
+        DEFAULT:'8px',
+        md:     '10px',
+        lg:     '16px',
+        xl:     '20px',
+        '2xl':  '24px',
+        '3xl':  '32px',
+        full:   '9999px',
+        card:   '20px',
+        button: '12px',
+        input:  '10px',
+        modal:  '24px',
+        badge:  '6px',
+      },
+      boxShadow: {
+        'premium-sm': '0 1px 3px rgba(0,0,0,0.04), 0 1px 2px rgba(0,0,0,0.06)',
+        'premium':    '0 4px 6px -1px rgba(0,0,0,0.07), 0 2px 4px -1px rgba(0,0,0,0.05)',
+        'premium-md': '0 10px 15px -3px rgba(0,0,0,0.08), 0 4px 6px -2px rgba(0,0,0,0.04)',
+        'premium-lg': '0 20px 25px -5px rgba(0,0,0,0.10), 0 8px 10px -6px rgba(0,0,0,0.04)',
+        'premium-xl': '0 40px 60px -12px rgba(0,0,0,0.15)',
+        'glow-teal':    '0 0 30px rgba(14,165,233,0.3)',
+        'glow-teal-sm': '0 0 15px rgba(14,165,233,0.2)',
+        'card-hover':   '0 25px 50px -12px rgba(0,0,0,0.12)',
       },
       keyframes: {
         shimmer: {
-          '0%': { 'background-position': '-200% 0' },
-          '100%': { 'background-position': '200% 0' },
+          '0%':   { backgroundPosition: '-200% 0' },
+          '100%': { backgroundPosition: '200% 0' },
         },
         float: {
           '0%, 100%': { transform: 'translateY(0)' },
-          '50%': { transform: 'translateY(-12px)' },
+          '50%':      { transform: 'translateY(-14px)' },
+        },
+        'float-slow': {
+          '0%, 100%': { transform: 'translateY(0) rotate(0deg)' },
+          '50%':      { transform: 'translateY(-10px) rotate(1deg)' },
+        },
+        'float-delayed': {
+          '0%, 100%': { transform: 'translateY(-7px)' },
+          '50%':      { transform: 'translateY(7px)' },
         },
         fadeInUp: {
-          '0%': { opacity: '0', transform: 'translateY(20px)' },
+          '0%':   { opacity: '0', transform: 'translateY(24px)' },
           '100%': { opacity: '1', transform: 'translateY(0)' },
         },
+        fadeInDown: {
+          '0%':   { opacity: '0', transform: 'translateY(-24px)' },
+          '100%': { opacity: '1', transform: 'translateY(0)' },
+        },
+        fadeInLeft: {
+          '0%':   { opacity: '0', transform: 'translateX(-24px)' },
+          '100%': { opacity: '1', transform: 'translateX(0)' },
+        },
+        fadeInRight: {
+          '0%':   { opacity: '0', transform: 'translateX(24px)' },
+          '100%': { opacity: '1', transform: 'translateX(0)' },
+        },
         scaleIn: {
-          '0%': { opacity: '0', transform: 'scale(0.95)' },
+          '0%':   { opacity: '0', transform: 'scale(0.92)' },
           '100%': { opacity: '1', transform: 'scale(1)' },
         },
         slideUp: {
-          '0%': { transform: 'translateY(100%)' },
+          '0%':   { transform: 'translateY(110%)' },
           '100%': { transform: 'translateY(0)' },
         },
-        slideInRight: {
-          '0%': { transform: 'translateX(100%)' },
-          '100%': { transform: 'translateX(0)' },
+        slideDown: {
+          '0%':   { transform: 'translateY(-110%)' },
+          '100%': { transform: 'translateY(0)' },
         },
         ticker: {
-          '0%': { transform: 'translateX(0)' },
+          '0%':   { transform: 'translateX(0)' },
           '100%': { transform: 'translateX(-50%)' },
         },
-        spin: {
-          '0%': { transform: 'rotate(0deg)' },
-          '100%': { transform: 'rotate(360deg)' },
+        'pulse-slow': {
+          '0%, 100%': { transform: 'scale(1)', opacity: '1' },
+          '50%':      { transform: 'scale(1.2)', opacity: '0.8' },
         },
-        pulse: {
-          '0%, 100%': { transform: 'scale(1)' },
-          '50%': { transform: 'scale(1.15)' },
+        'glow-pulse': {
+          '0%, 100%': { boxShadow: 'none' },
+          '50%':      { boxShadow: '0 0 30px rgba(14,165,233,0.3)' },
+        },
+        'gradient-shift': {
+          '0%, 100%': { backgroundPosition: '0% 50%' },
+          '50%':      { backgroundPosition: '100% 50%' },
+        },
+        blob: {
+          '0%':   { transform: 'translate(0px, 0px) scale(1)' },
+          '33%':  { transform: 'translate(30px, -50px) scale(1.1)' },
+          '66%':  { transform: 'translate(-20px, 20px) scale(0.9)' },
+          '100%': { transform: 'translate(0px, 0px) scale(1)' },
+        },
+        marquee: {
+          '0%':   { transform: 'translateX(0%)' },
+          '100%': { transform: 'translateX(-100%)' },
+        },
+        orbit: {
+          '0%':   { transform: 'rotate(0deg) translateX(60px) rotate(0deg)' },
+          '100%': { transform: 'rotate(360deg) translateX(60px) rotate(-360deg)' },
+        },
+        'spin-slow': {
+          '0%':   { transform: 'rotate(0deg)' },
+          '100%': { transform: 'rotate(360deg)' },
         },
       },
       animation: {
-        shimmer: 'shimmer 2.5s infinite linear',
-        float: 'float 4s ease-in-out infinite',
-        fadeInUp: 'fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards',
-        scaleIn: 'scaleIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards',
-        slideUp: 'slideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards',
-        slideInRight: 'slideInRight 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards',
-        ticker: 'ticker 30s linear infinite',
-        spin: 'spin 1s linear infinite',
-        pulse: 'pulse 2s ease-in-out infinite',
+        shimmer:          'shimmer 2.5s infinite linear',
+        float:            'float 4s ease-in-out infinite',
+        'float-slow':     'float-slow 6s ease-in-out infinite',
+        'float-delayed':  'float-delayed 5s ease-in-out infinite',
+        fadeInUp:         'fadeInUp 0.6s cubic-bezier(0.16,1,0.3,1) forwards',
+        fadeInDown:       'fadeInDown 0.6s cubic-bezier(0.16,1,0.3,1) forwards',
+        scaleIn:          'scaleIn 0.4s cubic-bezier(0.16,1,0.3,1) forwards',
+        slideUp:          'slideUp 0.5s cubic-bezier(0.16,1,0.3,1) forwards',
+        slideDown:        'slideDown 0.5s cubic-bezier(0.16,1,0.3,1) forwards',
+        ticker:           'ticker 30s linear infinite',
+        'pulse-slow':     'pulse-slow 2.5s ease-in-out infinite',
+        'glow-pulse':     'glow-pulse 3s ease-in-out infinite',
+        'gradient-shift': 'gradient-shift 4s ease infinite',
+        blob:             'blob 12s ease-in-out infinite',
+        'blob-delayed':   'blob 15s ease-in-out infinite 2s',
+        'blob-slow':      'blob 18s ease-in-out infinite 4s',
+        marquee:          'marquee 25s linear infinite',
+        orbit:            'orbit 8s linear infinite',
+        'spin-slow':      'spin-slow 8s linear infinite',
+      },
+      backgroundImage: {
+        'gradient-teal-indigo': 'linear-gradient(135deg, #0EA5E9, #6366F1)',
+        'gradient-teal-radial': 'radial-gradient(circle at center, rgba(14,165,233,0.4), transparent 70%)',
+        'gradient-dark':        'linear-gradient(180deg, #0A0F1E, #0D1426)',
+        'gradient-glow':        'radial-gradient(ellipse at center, rgba(14,165,233,0.15) 0%, transparent 70%)',
+        'gradient-mesh':        'linear-gradient(135deg, #0EA5E9 0%, #6366F1 33%, #10B981 66%, #0EA5E9 100%)',
       },
     },
   },
   plugins: [],
-}
+};

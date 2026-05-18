@@ -2,7 +2,6 @@ import React from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { HelpCircle, Sparkles, BookOpen, DollarSign, Video, Wrench, Activity, ChevronRight, HelpCircle as HelpIcon, ArrowLeft } from 'lucide-react';
 import { HELP_CATEGORIES } from './helpContent';
-import WebsiteLayout from '../../layouts/WebsiteLayout';
 
 const HelpPage = () => {
   const navigate = useNavigate();
@@ -32,7 +31,7 @@ const HelpPage = () => {
   const selectedCategory = HELP_CATEGORIES.find((cat) => cat.slug === activeCategorySlug);
 
   return (
-    <WebsiteLayout>
+    <>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 text-left bg-white dark:bg-slate-900 transition-colors duration-300 min-h-[60vh]">
         
         {/* Header Title */}
@@ -130,7 +129,7 @@ const HelpPage = () => {
         )}
 
       </div>
-    </WebsiteLayout>
+    </>
   );
 };
 

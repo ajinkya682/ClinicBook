@@ -1,6 +1,5 @@
 import React from 'react';
 import { Helmet } from 'react-helmet-async';
-import WebsiteLayout from '../../layouts/WebsiteLayout';
 import PricingSection from '../landing/sections/PricingSection';
 import FAQSection from '../landing/sections/FAQSection';
 
@@ -10,7 +9,7 @@ import FAQSection from '../landing/sections/FAQSection';
  */
 const PricingPage = () => {
   return (
-    <WebsiteLayout>
+    <>
       <Helmet>
         <title>Pricing & Plans | ClinicBook Enterprise</title>
         <meta 
@@ -41,7 +40,7 @@ const PricingPage = () => {
         <FAQSection />
 
       </div>
-    </WebsiteLayout>
+    </>
   );
 };
 

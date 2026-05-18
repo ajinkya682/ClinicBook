@@ -1,5 +1,5 @@
 import React from 'react';
-import WebsiteLayout from '../../layouts/WebsiteLayout';
+import SEO from '../../components/SEO';
 import HeroSection from './sections/HeroSection';
 import StatsSection from './sections/StatsSection';
 import HowItWorksSection from './sections/HowItWorksSection';
@@ -9,39 +9,76 @@ import PricingSection from './sections/PricingSection';
 import FAQSection from './sections/FAQSection';
 
 /**
- * Main Public Landing Page.
- * Assembles alternating marketing sections inside the premium WebsiteLayout frame.
+ * LandingPage — Prompt 3 → 9
+ * Assembles all premium marketing sections with SEO metadata.
+ * WebsiteLayout is applied at the route level in App.jsx.
  */
-const LandingPage = () => {
-  return (
-    <WebsiteLayout>
-      <div className="relative overflow-hidden">
-        
-        {/* 1. Hero Block with visual animations */}
-        <HeroSection />
+const LandingPage = () => (
+  <>
+    <SEO
+      title="ClinicBook — Book Doctor Appointments Instantly in India"
+      description="Find verified doctors near you. Book appointments in real-time, consult via HD video, manage health records, and get AI-powered health guidance — all on ClinicBook India."
+      keywords={[
+        'book doctor appointment online India',
+        'doctor near me',
+        'online doctor consultation',
+        'video consultation India',
+        'ClinicBook',
+        'healthcare booking platform India',
+        'find specialist doctor Mumbai',
+        'WhatsApp doctor booking',
+      ]}
+      ogImage="https://res.cloudinary.com/clinicbook/image/upload/v1/og-home.png"
+      structuredData={[
+        {
+          '@context': 'https://schema.org',
+          '@type': 'FAQPage',
+          mainEntity: [
+            {
+              '@type': 'Question',
+              name: 'How do I book a doctor appointment on ClinicBook?',
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: 'You can book via the website, app, or WhatsApp. Most bookings complete in under 90 seconds.',
+              },
+            },
+            {
+              '@type': 'Question',
+              name: 'Are doctors on ClinicBook verified?',
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: 'Yes, all doctors undergo a 5-step verification process including MCI registration and license checks.',
+              },
+            },
+          ],
+        },
+      ]}
+    />
 
-        {/* 2. Stats and City tickers */}
-        <StatsSection />
+    <div className="relative overflow-hidden">
+      {/* 1. Hero — animated phone mockup, floating cards, social proof */}
+      <HeroSection />
 
-        {/* 3. Step timeline descriptions */}
-        <HowItWorksSection />
+      {/* 2. Stats — counters + city marquee ticker */}
+      <StatsSection />
 
-        {/* 4. Tabbed features modules */}
-        <FeaturesSection />
+      {/* 3. How It Works — 3-step cards + WhatsApp mockup */}
+      <HowItWorksSection />
 
-        {/* 5. Star review carousels */}
-        <TestimonialsSection />
+      {/* 4. Features — tabbed showcase with interactive visuals */}
+      <FeaturesSection />
 
-        {/* 6. Multi-tier pricing structures */}
-        <PricingSection />
+      {/* 5. Testimonials — dark section, paginated 3-col cards */}
+      <TestimonialsSection />
 
-        {/* 7. Accordion FAQs panels */}
-        <FAQSection />
+      {/* 6. Pricing — toggle monthly/annual, 3 tiers */}
+      <PricingSection />
 
-      </div>
-    </WebsiteLayout>
-  );
-};
+      {/* 7. FAQ — sticky sidebar + accordion */}
+      <FAQSection />
+    </div>
+  </>
+);
 
 export default LandingPage;
 export { LandingPage };

@@ -1,5 +1,4 @@
 import React from 'react';
-import WebsiteLayout from '../../layouts/WebsiteLayout';
 
 const CookiePolicyPage = () => {
   const sections = [
@@ -18,7 +17,7 @@ const CookiePolicyPage = () => {
   };
 
   return (
-    <WebsiteLayout>
+    <>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 text-left">
         
         {/* Title Header */}
@@ -54,7 +53,7 @@ const CookiePolicyPage = () => {
           </aside>
 
           {/* RIGHT Content */}
-          <article className="lg:col-span-8 space-y-12 prose dark:prose-invert max-w-none text-slate-700 dark:text-slate-300 text-sm sm:text-base leading-relaxed">
+          <article className="lg:col-span-8 space-y-12 prose dark:prose-invert max-w-none text-slate-700 dark:text-slate-330 text-sm sm:text-base leading-relaxed">
             
             {/* Section 1 */}
             <section id="cookie-intro" className="space-y-4 scroll-mt-28">
@@ -128,7 +127,7 @@ const CookiePolicyPage = () => {
         </div>
 
       </div>
-    </WebsiteLayout>
+    </>
   );
 };
 

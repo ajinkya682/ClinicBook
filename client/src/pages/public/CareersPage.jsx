@@ -4,7 +4,6 @@ import { motion, AnimatePresence } from 'framer-motion';
 import axios from 'axios';
 import toast from 'react-hot-toast';
 import { Briefcase, MapPin, Clock, ChevronDown, ChevronUp, Upload, X, Shield, Sparkles, Heart, Zap, FileText } from 'lucide-react';
-import WebsiteLayout from '../../layouts/WebsiteLayout';
 
 const CareersPage = () => {
   const [activeJobId, setActiveJobId] = useState(null);
@@ -171,7 +170,7 @@ const CareersPage = () => {
   };
 
   return (
-    <WebsiteLayout>
+    <>
       <div className="bg-white dark:bg-slate-900 transition-colors duration-300">
         
         {/* 1. Hero / Mission Section */}
@@ -496,7 +495,7 @@ const CareersPage = () => {
         </AnimatePresence>
 
       </div>
-    </WebsiteLayout>
+    </>
   );
 };
 

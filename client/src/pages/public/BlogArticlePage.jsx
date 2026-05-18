@@ -3,7 +3,6 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import axios from 'axios';
 import { Clock, User, ArrowLeft, Share2, Calendar, Phone, CheckCircle } from 'lucide-react';
-import WebsiteLayout from '../../layouts/WebsiteLayout';
 
 // Mock Backup Article matching detailed implementation rules
 const MOCK_ARTICLE = {
@@ -203,16 +202,14 @@ const BlogArticlePage = () => {
 
   if (!article) {
     return (
-      <WebsiteLayout>
-        <div className="py-24 text-center">
-          <span className="h-6 w-6 border-2 border-teal-500 border-t-transparent rounded-full animate-spin inline-block" />
-        </div>
-      </WebsiteLayout>
+      <div className="py-24 text-center">
+        <span className="h-6 w-6 border-2 border-teal-500 border-t-transparent rounded-full animate-spin inline-block" />
+      </div>
     );
   }
 
   return (
-    <WebsiteLayout>
+    <>
       <div className="relative">
         
         {/* A. Fixed Reading Progress Bar at the very top */}
@@ -390,7 +387,7 @@ const BlogArticlePage = () => {
         </div>
 
       </div>
-    </WebsiteLayout>
+    </>
   );
 };
 
