@@ -1,4 +1,5 @@
-const express = require('express');
+import express from 'express';
+
 const router = express.Router();
 
 // Health Check Route (also accessible here)
@@ -27,4 +28,5 @@ router.use((req, res, next) => {
   next(error);
 });
 
-module.exports = router;
+export default router;
+export { router };

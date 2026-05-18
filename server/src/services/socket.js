@@ -41,4 +41,5 @@ function socketHandler(io) {
   });
 }
 
-module.exports = socketHandler;
+export default socketHandler;
+export { socketHandler };

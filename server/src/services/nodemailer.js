@@ -1,9 +1,10 @@
-const nodemailer = require('nodemailer');
+import nodemailer from 'nodemailer';
+import config from '../config/config.js';
 
-const host = process.env.SMTP_HOST;
-const port = parseInt(process.env.SMTP_PORT || '587');
-const user = process.env.SMTP_USER;
-const pass = process.env.SMTP_PASS;
+const host = config.smtp.host;
+const port = config.smtp.port;
+const user = config.smtp.user;
+const pass = config.smtp.pass;
 
 let transporter = null;
 let isSmtpConfigured = false;
@@ -36,7 +37,7 @@ if (host && user && pass) {
  * @returns {Promise<Object>} The sent mail statistics.
  */
 const sendEmail = async (to, subject, htmlContent) => {
-  const fromEmail = process.env.EMAIL_FROM || 'noreply@clinicbook.com';
+  const fromEmail = config.smtp.from || 'noreply@clinicbook.com';
   
   if (!isSmtpConfigured) {
     console.log(`[EMAIL DEV-SANDBOX] [SEND OUTBOX]\nFrom: ${fromEmail}\nTo: ${to}\nSubject: ${subject}\nHTML Preview Snippet: ${htmlContent.substring(0, 300)}...`);
@@ -58,7 +59,11 @@ const sendEmail = async (to, subject, htmlContent) => {
   }
 };
 
-module.exports = {
+export {
+  transporter,
+  sendEmail,
+};
+export default {
   transporter,
   sendEmail,
 };

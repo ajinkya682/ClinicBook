@@ -1,4 +1,5 @@
-const cron = require('node-cron');
+import cron from 'node-cron';
+import config from '../config/config.js';
 
 /**
  * Initializes and starts all scheduled background routines
@@ -18,10 +19,11 @@ function startJobs() {
 
   // 3. Mock Reminder Job Placeholder (Runs every 15 minutes in development for logging validation)
   cron.schedule('*/15 * * * *', () => {
-    if (process.env.NODE_ENV === 'development') {
+    if (config.nodeEnv === 'development') {
       console.log('[JOBS] Reminder dispatcher: Scanning upcoming database schedules to trigger notifications...');
     }
   });
 }
 
-module.exports = startJobs;
+export default startJobs;
+export { startJobs };

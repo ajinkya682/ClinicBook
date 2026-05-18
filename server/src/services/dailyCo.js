@@ -1,6 +1,7 @@
-const axios = require('axios');
+import axios from 'axios';
+import config from '../config/config.js';
 
-const apiKey = process.env.DAILY_CO_API_KEY;
+const apiKey = config.dailyCo.apiKey;
 let isDailyConfigured = false;
 
 if (apiKey && apiKey !== 'your_daily_co_api_key') {
@@ -111,7 +112,12 @@ const deleteRoom = async (roomName) => {
   }
 };
 
-module.exports = {
+export {
+  createRoom,
+  getRoom,
+  deleteRoom,
+};
+export default {
   createRoom,
   getRoom,
   deleteRoom,

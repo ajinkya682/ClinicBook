@@ -1,6 +1,7 @@
-const { Anthropic } = require('@anthropic-ai/sdk');
+import { Anthropic } from '@anthropic-ai/sdk';
+import config from '../config/config.js';
 
-const apiKey = process.env.ANTHROPIC_API_KEY;
+const apiKey = config.anthropic.apiKey;
 let anthropicClient = null;
 let isAnthropicConfigured = false;
 
@@ -144,7 +145,13 @@ Precautionary Warning: Do not consume alcohol while taking Amoxicillin. Seek imm
   }
 };
 
-module.exports = {
+export {
+  anthropicClient as client,
+  callClaude,
+  streamClaude,
+  callClaudeVision,
+};
+export default {
   client: anthropicClient,
   callClaude,
   streamClaude,

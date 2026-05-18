@@ -1,0 +1,140 @@
+import express from 'express';
+import http from 'http';
+import { Server as SocketServer } from 'socket.io';
+import morgan from 'morgan';
+import compression from 'compression';
+import helmet from 'helmet';
+import cors from 'cors';
+import mongoSanitize from 'express-mongo-sanitize';
+import hpp from 'hpp';
+import rateLimit from 'express-rate-limit';
+import mongoose from 'mongoose';
+
+import config from './config/config.js';
+import apiRouter from './routes/index.js';
+import socketHandler from './services/socket.js';
+
+// 1. Create Express application instance
+const app = express();
+
+// 2. Apply Global Middleware in the precise architected order
+
+// A. Morgan Logger - First to log incoming requests immediately
+if (config.nodeEnv === 'development') {
+  app.use(morgan('dev'));
+} else {
+  app.use(morgan('combined'));
+}
+
+// B. Response Compression - Compress payloads early in pipeline
+app.use(compression());
+
+// C. Helmet Security Headers - With custom CSP mapping external resources (Sentry, Razorpay, Google Maps)
+app.use(helmet({
+  contentSecurityPolicy: {
+    directives: {
+      defaultSrc: ["'self'"],
+      scriptSrc: [
+        "'self'", 
+        "'unsafe-inline'", 
+        "https://checkout.razorpay.com", 
+        "https://maps.googleapis.com", 
+        "https://js.sentry-cdn.com"
+      ],
+      styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
+      imgSrc: [
+        "'self'", 
+        "data:", 
+        "https://res.cloudinary.com", 
+        "https://maps.gstatic.com", 
+        "https://maps.googleapis.com"
+      ],
+      connectSrc: [
+        "'self'", 
+        "wss://*.socket.io", 
+        "https://api.razorpay.com", 
+        "https://maps.googleapis.com", 
+        "https://*.sentry.io"
+      ],
+      frameSrc: ["'self'", "https://api.razorpay.com", "https://checkout.razorpay.com"],
+      fontSrc: ["'self'", "https://fonts.gstatic.com"],
+    },
+  },
+}));
+
+// D. CORS Configuration - Crucial with allowed VITE CLIENT_URL and credentials enabled for rotated HTTPOnly cookies
+const clientOrigin = config.clientUrl || 'http://localhost:5173';
+app.use(cors({
+  origin: clientOrigin,
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS', 'PATCH'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With', 'Accept'],
+}));
+
+// E. Body Parsers - express.json with 10MB upload payload bounds to prevent CPU-clogging exploits
+app.use(express.json({ limit: '10mb' }));
+app.use(express.urlencoded({ extended: true, limit: '10mb' }));
+
+// G. NoSQL Injection Shield - Strip Mongo '$' and '.' operator prefixes from inputs
+app.use(mongoSanitize());
+
+// H. HTTP Parameter Pollution Guard - Strip duplicate query parameters, whitelisting legit arrays
+app.use(hpp({
+  whitelist: ['tags', 'specialization', 'slots', 'status', 'date', 'rating'],
+}));
+
+// 3. Apply Global Rate Limiting
+const globalLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 Minutes
+  max: 200, // Limit each IP to 200 requests per windowMs
+  standardHeaders: true, // Return rate limit info in the `RateLimit-*` headers
+  legacyHeaders: false, // Disable the `X-RateLimit-*` headers
+  message: {
+    error: 'Too many requests from this IP, please try again after 15 minutes.',
+  },
+});
+app.use(globalLimiter);
+
+// 4. Core Platform Health Route for Better Uptime & monitoring alerts
+app.get('/api/health', (req, res) => {
+  res.status(200).json({
+    status: 'ok',
+    uptime: process.uptime(),
+    timestamp: new Date().toISOString(),
+    version: '1.0.0',
+    services: {
+      database: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected',
+    },
+  });
+});
+
+// 5. Register central routers with mapped path prefixes
+app.use('/api', apiRouter);
+
+// 6. Global Error Handling Middleware - Must be the final middleware to capture all upstream errors
+app.use((err, req, res, next) => {
+  console.error('[SERVER CRITICAL ERROR] Unhandled system error caught:', err.stack);
+  
+  const statusCode = res.statusCode === 200 ? 500 : res.statusCode;
+  res.status(statusCode).json({
+    success: false,
+    message: err.message || 'An internal platform error occurred. Please contact support.',
+    stack: config.nodeEnv === 'development' ? err.stack : undefined,
+  });
+});
+
+// 7. Instantiate RAW HTTP server & link Socket.io
+const server = http.createServer(app);
+const io = new SocketServer(server, {
+  cors: {
+    origin: clientOrigin,
+    methods: ['GET', 'POST'],
+    credentials: true,
+  },
+});
+
+// Initialize Socket event handlers
+socketHandler(io);
+
+export { app, server, io };
+export default { app, server, io };

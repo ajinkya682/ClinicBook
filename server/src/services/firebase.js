@@ -1,8 +1,9 @@
-const admin = require('firebase-admin');
+import admin from 'firebase-admin';
+import config from '../config/config.js';
 
-const projectId = process.env.FIREBASE_PROJECT_ID;
-const clientEmail = process.env.FIREBASE_CLIENT_EMAIL;
-const privateKey = process.env.FIREBASE_PRIVATE_KEY;
+const projectId = config.firebase.projectId;
+const clientEmail = config.firebase.clientEmail;
+const privateKey = config.firebase.privateKey;
 
 let messagingInstance = null;
 let isFirebaseConfigured = false;
@@ -42,4 +43,5 @@ const exportedMessaging = messagingInstance || {
   }
 };
 
-module.exports = exportedMessaging;
+export default exportedMessaging;
+export { exportedMessaging as messaging };
