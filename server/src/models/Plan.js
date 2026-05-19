@@ -1,5 +1,44 @@
 import mongoose from 'mongoose';
 
+const PlanLimitsSchema = new mongoose.Schema({
+  bookingsPerMonth: {
+    type: Number,
+    default: -1, // -1 represents unlimited
+  },
+  videoConsultsPerMonth: {
+    type: Number,
+    default: -1,
+  },
+  healthRecordsStorageGB: {
+    type: Number,
+    default: -1,
+  },
+  familyMembersCount: {
+    type: Number,
+    default: -1,
+  },
+  aiQueriesPerMonth: {
+    type: Number,
+    default: -1,
+  },
+  doctorsCount: {
+    type: Number,
+    default: -1,
+  },
+  clinicsCount: {
+    type: Number,
+    default: -1,
+  },
+  appointmentsPerMonth: {
+    type: Number,
+    default: -1,
+  },
+  commissionRate: {
+    type: Number,
+    default: 5,
+  },
+}, { _id: false });
+
 const PlanSchema = new mongoose.Schema(
   {
     name: {
@@ -7,30 +46,55 @@ const PlanSchema = new mongoose.Schema(
       required: [true, 'Plan name is required'],
       unique: true,
       trim: true,
-      maxlength: [50, 'Plan name cannot exceed 50 characters'],
     },
-    code: {
+    displayName: {
       type: String,
-      required: [true, 'Plan shorthand code is required'],
-      unique: true,
       trim: true,
-      lowercase: true,
     },
-    type: {
+    tagline: {
       type: String,
-      enum: ['clinic', 'patient'],
-      required: [true, 'Plan category type is required'],
-      default: 'clinic',
+      trim: true,
     },
-    price: {
+    color: {
+      type: String,
+      default: '#3b82f6',
+    },
+    isPopular: {
+      type: Boolean,
+      default: false,
+    },
+    sortOrder: {
       type: Number,
-      required: [true, 'Base catalog price is required'],
-      min: [0, 'Base price cannot be negative'],
+      default: 0,
     },
-    billingPeriod: {
+    targetUserType: {
       type: String,
-      enum: ['monthly', 'yearly', 'lifetime'],
-      default: 'monthly',
+      enum: ['patient', 'clinic'],
+      required: [true, 'Target user type is required'],
+    },
+    monthlyPrice: {
+      type: Number,
+      required: [true, 'Monthly price is required'],
+      min: [0, 'Price cannot be negative'],
+    },
+    annualPrice: {
+      type: Number,
+      required: [true, 'Annual price is required'],
+      min: [0, 'Price cannot be negative'],
+    },
+    annualSavingsPercent: {
+      type: Number,
+      default: 0,
+      min: 0,
+      max: 100,
+    },
+    razorpayPlanIdMonthly: {
+      type: String,
+      trim: true,
+    },
+    razorpayPlanIdAnnual: {
+      type: String,
+      trim: true,
     },
     features: [
       {
@@ -38,9 +102,9 @@ const PlanSchema = new mongoose.Schema(
         trim: true,
       },
     ],
-    isActive: {
-      type: Boolean,
-      default: true,
+    limits: {
+      type: PlanLimitsSchema,
+      default: () => ({}),
     },
   },
   {

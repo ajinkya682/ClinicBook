@@ -1,86 +1,132 @@
 import mongoose from 'mongoose';
 import bcrypt from 'bcryptjs';
+import jwt from 'jsonwebtoken';
+import crypto from 'crypto';
+import config from '../config/config.js';
+
+const ApprovalDocumentSchema = new mongoose.Schema({
+  url: {
+    type: String,
+    required: true,
+  },
+  type: {
+    type: String,
+    enum: ['PDF', 'image'],
+    required: true,
+  },
+  uploadedAt: {
+    type: Date,
+    default: Date.now,
+  },
+});
 
 const ClinicOwnerSchema = new mongoose.Schema(
   {
-    fullName: {
+    name: {
       type: String,
-      required: [true, 'Full name is required'],
+      required: [true, 'Name is required'],
       trim: true,
-      maxlength: [100, 'Full name cannot exceed 100 characters'],
-    },
-    email: {
-      type: String,
-      required: [true, 'Email address is required'],
-      unique: true,
-      trim: true,
-      lowercase: true,
-      match: [/^\w+([.-]?\w+)*@\w+([.-]?\w+)*(\.\w{2,3})+$/, 'Please provide a valid email address'],
-    },
-    password: {
-      type: String,
-      required: [true, 'Password is required'],
-      minlength: [8, 'Password must be at least 8 characters long'],
-      select: false, // Prevents accidental leakage in query payloads
     },
     phone: {
       type: String,
       required: [true, 'Phone number is required'],
+      trim: true,
+    },
+    email: {
+      type: String,
+      required: [true, 'Email is required'],
       unique: true,
       trim: true,
-      match: [/^\d{10}$/, 'Phone number must be exactly 10 digits without prefixes'],
+      lowercase: true,
     },
-    role: {
+    password: {
       type: String,
-      enum: ['clinic_owner', 'super_admin'],
-      default: 'clinic_owner',
+      required: [true, 'Password is required'],
+      select: false, // Prevent exposure in default queries
+    },
+    profilePhoto: {
+      url: String,
+      publicId: String,
+    },
+    isPhoneVerified: {
+      type: Boolean,
+      default: false,
     },
     isEmailVerified: {
       type: Boolean,
       default: false,
     },
-    isVerified: {
-      type: Boolean,
-      default: false,
-    },
-    verificationStatus: {
+    emailVerificationToken: {
       type: String,
-      enum: ['pending', 'documents_uploaded', 'approved', 'rejected'],
-      default: 'pending',
+      select: false,
     },
-    // Multi-clinic references owned by this profile
-    clinics: [
+    emailVerificationExpiry: {
+      type: Date,
+    },
+    passwordResetToken: {
+      type: String,
+      select: false,
+    },
+    passwordResetExpiry: {
+      type: Date,
+    },
+    ownedClinics: [
       {
         type: mongoose.Schema.Types.ObjectId,
         ref: 'Clinic',
       },
     ],
-    // Subscription details mapping active plans
-    subscription: {
-      planId: {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: 'Plan',
+    role: {
+      type: String,
+      enum: ['clinic_owner', 'super_admin'],
+      default: 'clinic_owner',
+    },
+    isApprovedByAdmin: {
+      type: Boolean,
+      default: false,
+    },
+    approvalDocuments: [ApprovalDocumentSchema],
+    rejectionReason: {
+      type: String,
+    },
+    bankDetails: {
+      accountNumber: {
+        type: String, // Encrypted string
       },
-      status: {
+      ifscCode: {
         type: String,
-        enum: ['active', 'inactive', 'past_due', 'trialing'],
-        default: 'inactive',
       },
-      expiresAt: {
-        type: Date,
+      accountName: {
+        type: String,
       },
-      paymentGatewaySubscriptionId: {
+      bankName: {
         type: String,
       },
     },
-    // Brute Force Lock Security parameters
+    fcmToken: {
+      type: String,
+    },
+    subscriptionId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Subscription',
+    },
+    lastLogin: {
+      type: Date,
+    },
+    twoFactorEnabled: {
+      type: Boolean,
+      default: false,
+    },
+    twoFactorSecret: {
+      type: String,
+      select: false, // Prevent leakage
+    },
     loginAttempts: {
       type: Number,
-      required: true,
       default: 0,
     },
     lockUntil: {
-      type: Number,
+      type: Date,
     },
   },
   {
@@ -88,16 +134,14 @@ const ClinicOwnerSchema = new mongoose.Schema(
   }
 );
 
-/**
- * Pre-Save Password Encryption Hook
- */
+// Pre-save password encrypting hook
 ClinicOwnerSchema.pre('save', async function (next) {
   if (!this.isModified('password')) {
     return next();
   }
-  
+
   try {
-    const salt = await bcrypt.genSalt(12); // Strong encryption standard
+    const salt = await bcrypt.genSalt(12);
     this.password = await bcrypt.hash(this.password, salt);
     next();
   } catch (error) {
@@ -106,18 +150,47 @@ ClinicOwnerSchema.pre('save', async function (next) {
 });
 
 /**
- * Password matching helper method
+ * Compare plain password against encrypted hash
  */
-ClinicOwnerSchema.methods.comparePassword = async function (enteredPassword) {
-  return bcrypt.compare(enteredPassword, this.password);
+ClinicOwnerSchema.methods.comparePassword = async function (candidatePassword) {
+  return bcrypt.compare(candidatePassword, this.password);
 };
 
 /**
- * Brute force validation helper
+ * Generates email verification JWT, stores the secure hash locally, and returns the raw key
  */
-ClinicOwnerSchema.methods.isLocked = function () {
+ClinicOwnerSchema.methods.generateEmailToken = function () {
+  const emailSecret = process.env.JWT_EMAIL_SECRET || 'fallback_secure_jwt_email_secret_clinicbook';
+  
+  // Create 24 hours JWT token
+  const rawToken = jwt.sign(
+    { id: this._id, email: this.email },
+    emailSecret,
+    { expiresIn: '24h' }
+  );
+
+  // Hash the JWT signature block to secure it in database
+  const hashedToken = crypto
+    .createHash('sha256')
+    .update(rawToken)
+    .digest('hex');
+
+  this.emailVerificationToken = hashedToken;
+  this.emailVerificationExpiry = Date.now() + 24 * 60 * 60 * 1000; // 24 Hours
+
+  return rawToken;
+};
+
+/**
+ * Validates locked statuses, auto-setting lock durations when threshold is breached
+ */
+ClinicOwnerSchema.methods.isAccountLocked = function () {
   return !!(this.lockUntil && this.lockUntil > Date.now());
 };
+
+// Index setups
+ClinicOwnerSchema.index({ email: 1 }, { unique: true });
+ClinicOwnerSchema.index({ isApprovedByAdmin: 1 });
 
 const ClinicOwner = mongoose.model('ClinicOwner', ClinicOwnerSchema);
 
