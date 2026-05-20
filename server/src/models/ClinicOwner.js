@@ -128,6 +128,15 @@ const ClinicOwnerSchema = new mongoose.Schema(
     lockUntil: {
       type: Date,
     },
+    refreshTokenHash: {
+      type: String,
+      select: false,
+    },
+    deviceFingerprints: [
+      {
+        type: String,
+      }
+    ],
   },
   {
     timestamps: true,

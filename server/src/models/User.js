@@ -265,6 +265,11 @@ const UserSchema = new mongoose.Schema(
       ip: String,
       lastLoginAt: Date,
     },
+    deviceFingerprints: [
+      {
+        type: String,
+      }
+    ],
   },
   {
     timestamps: true,

@@ -13,6 +13,7 @@ import mongoose from 'mongoose';
 import config from './config/config.js';
 import apiRouter from './routes/index.js';
 import socketHandler from './services/socket.js';
+import errorHandler from './middleware/errorHandler.js';
 
 // 1. Create Express application instance
 const app = express();
@@ -75,6 +76,21 @@ app.use(cors({
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
+// F. Custom Cookie Parser Middleware
+app.use((req, res, next) => {
+  req.cookies = {};
+  const cookieHeader = req.headers.cookie;
+  if (cookieHeader) {
+    cookieHeader.split(';').forEach((cookie) => {
+      const parts = cookie.split('=');
+      if (parts[0]) {
+        req.cookies[parts[0].trim()] = parts.slice(1).join('=').trim();
+      }
+    });
+  }
+  next();
+});
+
 // G. NoSQL Injection Shield - Strip Mongo '$' and '.' operator prefixes from inputs
 app.use(mongoSanitize());
 
@@ -112,16 +128,7 @@ app.get('/api/health', (req, res) => {
 app.use('/api', apiRouter);
 
 // 6. Global Error Handling Middleware - Must be the final middleware to capture all upstream errors
-app.use((err, req, res, next) => {
-  console.error('[SERVER CRITICAL ERROR] Unhandled system error caught:', err.stack);
-  
-  const statusCode = res.statusCode === 200 ? 500 : res.statusCode;
-  res.status(statusCode).json({
-    success: false,
-    message: err.message || 'An internal platform error occurred. Please contact support.',
-    stack: config.nodeEnv === 'development' ? err.stack : undefined,
-  });
-});
+app.use(errorHandler);
 
 // 7. Instantiate RAW HTTP server & link Socket.io
 const server = http.createServer(app);

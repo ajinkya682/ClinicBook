@@ -1,6 +1,10 @@
 import express from 'express';
+import authRouter from './authRoutes.js';
 
 const router = express.Router();
+
+// Register sub-routers
+router.use('/auth', authRouter);
 
 // Health Check Route (also accessible here)
 router.get('/health', (req, res) => {
