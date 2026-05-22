@@ -14,32 +14,41 @@ export const getPublishedArticles = async (req, res, next) => {
     const limit = parseInt(req.query.limit || '10', 10);
     const category = req.query.category || '';
     const tag = req.query.tag || '';
+    const search = req.query.search || '';
 
     // Create a precise cache key reflecting pagination and filters
-    const cacheKey = `blog:articles:page_${page}:limit_${limit}:cat_${category || 'all'}:tag_${tag || 'all'}`;
+    const cacheKey = `blog:articles:page_${page}:limit_${limit}:cat_${category || 'all'}:tag_${tag || 'all'}:search_${search || 'none'}`;
 
-    // Try fetching from Redis cache first
-    try {
-      const cachedData = await redisClient.get(cacheKey);
-      if (cachedData) {
-        console.log(`[REDIS CACHE] Cache hit for ${cacheKey}`);
-        return res.status(200).json({
-          success: true,
-          fromCache: true,
-          ...JSON.parse(cachedData),
-        });
+    // Try fetching from Redis cache first (only if search is empty to avoid large query cache maps)
+    if (!search) {
+      try {
+        const cachedData = await redisClient.get(cacheKey);
+        if (cachedData) {
+          console.log(`[REDIS CACHE] Cache hit for ${cacheKey}`);
+          return res.status(200).json({
+            success: true,
+            fromCache: true,
+            ...JSON.parse(cachedData),
+          });
+        }
+      } catch (cacheError) {
+        console.warn('[REDIS WARNING] Failed to read from Redis cache:', cacheError.message);
       }
-    } catch (cacheError) {
-      console.warn('[REDIS WARNING] Failed to read from Redis cache:', cacheError.message);
     }
 
     // Build the query
     const query = { isPublished: true };
-    if (category) {
+    if (category && category !== 'All') {
       query.category = category;
     }
     if (tag) {
       query.tags = tag;
+    }
+    if (search) {
+      query.$or = [
+        { title: { $regex: search, $options: 'i' } },
+        { description: { $regex: search, $options: 'i' } },
+      ];
     }
 
     const skip = (page - 1) * limit;

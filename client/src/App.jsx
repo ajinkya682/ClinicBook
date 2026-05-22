@@ -13,6 +13,15 @@ import PrivacyPage from './pages/legal/PrivacyPage';
 import RefundPage from './pages/legal/RefundPage';
 import CookiePolicyPage from './pages/legal/CookiePolicyPage';
 
+// Public Pages Imports
+import AboutPage from './pages/public/AboutPage';
+import ContactPage from './pages/public/ContactPage';
+import BlogPage from './pages/public/BlogPage';
+import BlogArticlePage from './pages/public/BlogArticlePage';
+import CareersPage from './pages/public/CareersPage';
+import HelpPage from './pages/public/HelpPage';
+import HelpArticlePage from './pages/public/HelpArticlePage';
+
 // Simple welcome screen using premium Tailwind CSS definitions
 const WelcomeScreen = () => {
   const { theme, toggleTheme } = useAuthStore();
@@ -112,6 +121,15 @@ function App() {
         <Routes>
           {/* Main Landing & Marketing */}
           <Route path="/" element={<LandingPage />} />
+
+          {/* Public Marketing Channels */}
+          <Route path="/about" element={<AboutPage />} />
+          <Route path="/contact" element={<ContactPage />} />
+          <Route path="/blog" element={<BlogPage />} />
+          <Route path="/blog/:slug" element={<BlogArticlePage />} />
+          <Route path="/careers" element={<CareersPage />} />
+          <Route path="/help" element={<HelpPage />} />
+          <Route path="/help/:articleSlug" element={<HelpArticlePage />} />
 
           {/* Secure Patient Authentication logins */}
           <Route path="/login" element={<PatientLoginPage />} />
