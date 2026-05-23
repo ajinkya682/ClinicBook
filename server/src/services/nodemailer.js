@@ -1,69 +1,64 @@
-import nodemailer from 'nodemailer';
+import axios from 'axios';
 import config from '../config/config.js';
 
-const host = config.smtp.host;
-const port = config.smtp.port;
-const user = config.smtp.user;
-const pass = config.smtp.pass;
+const resendApiKey = config.resend.apiKey;
+const isResendConfigured = !!resendApiKey;
 
-let transporter = null;
-let isSmtpConfigured = false;
-
-if (host && user && pass) {
-  try {
-    transporter = nodemailer.createTransport({
-      host: host,
-      port: port,
-      secure: port === 465, // True for port 465, false for other ports
-      auth: {
-        user: user,
-        pass: pass,
-      },
-    });
-    isSmtpConfigured = true;
-    console.log(`[EMAIL] Nodemailer SMTP transporter initialized at ${host}:${port}`);
-  } catch (error) {
-    console.error('[EMAIL ERROR] Nodemailer initialization failure:', error.message);
-  }
+if (isResendConfigured) {
+  console.log('[EMAIL] Resend API transactional client configured successfully.');
 } else {
-  console.warn('[EMAIL WARNING] SMTP credentials are not configured. Outbound emails will log to local developer sandbox logs.');
+  console.warn('[EMAIL WARNING] Resend API key is not configured. Outbound emails will log to local developer sandbox logs.');
 }
 
 /**
- * Sends a transactional email using Nodemailer.
+ * Sends a transactional email using the Resend API.
+ * Leverages native HTTP client triggers to avoid third-party transporter socket locks.
+ * 
  * @param {String} to Recipient email address.
  * @param {String} subject Email subject line.
  * @param {String} htmlContent Complete HTML email content.
- * @returns {Promise<Object>} The sent mail statistics.
+ * @returns {Promise<Object>} The sent mail statistics or mock sandbox identifiers.
  */
 const sendEmail = async (to, subject, htmlContent) => {
-  const fromEmail = config.smtp.from || 'noreply@clinicbook.com';
-  
-  if (!isSmtpConfigured) {
-    console.log(`[EMAIL DEV-SANDBOX] [SEND OUTBOX]\nFrom: ${fromEmail}\nTo: ${to}\nSubject: ${subject}\nHTML Preview Snippet: ${htmlContent.substring(0, 300)}...`);
-    return { messageId: 'sandbox_email_message_id_success', localDeveloperFallback: true };
+  const fromEmail = config.resend.from || 'onboarding@resend.dev';
+  const senderName = 'ClinicBook Platform';
+  const formattedSender = `${senderName} <${fromEmail}>`;
+
+  if (!isResendConfigured) {
+    console.log(`[EMAIL DEV-SANDBOX] [SEND RESEND EMAIL]\nFrom: ${formattedSender}\nTo: ${to}\nSubject: ${subject}\nHTML Preview Snippet: ${htmlContent.substring(0, 300)}...`);
+    return { id: `sandbox_resend_${Date.now()}`, localDeveloperFallback: true };
   }
 
   try {
-    const info = await transporter.sendMail({
-      from: `"ClinicBook Platform" <${fromEmail}>`,
-      to: to,
-      subject: subject,
-      html: htmlContent,
-    });
-    console.log(`[EMAIL] Message successfully delivered to ${to}. Message ID:`, info.messageId);
+    const response = await axios.post(
+      'https://api.resend.com/emails',
+      {
+        from: formattedSender,
+        to: [to],
+        subject: subject,
+        html: htmlContent,
+      },
+      {
+        headers: {
+          'Authorization': `Bearer ${resendApiKey}`,
+          'Content-Type': 'application/json',
+        },
+      }
+    );
+
+    const info = response.data;
+    console.log(`[EMAIL] Message successfully dispatched via Resend to ${to}. Transaction ID:`, info.id);
     return info;
   } catch (error) {
-    console.error(`[EMAIL ERROR] Outbound delivery failed to ${to}:`, error.message);
-    throw error;
+    const errorMessage = error.response?.data?.message || error.message;
+    console.error(`[EMAIL ERROR] Resend dispatch failed to ${to}:`, errorMessage);
+    throw new Error(`Resend email delivery failure: ${errorMessage}`);
   }
 };
 
 export {
-  transporter,
   sendEmail,
 };
 export default {
-  transporter,
   sendEmail,
 };

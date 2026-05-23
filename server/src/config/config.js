@@ -53,12 +53,9 @@ const config = {
     apiKey: process.env.ANTHROPIC_API_KEY,
   },
   
-  smtp: {
-    host: process.env.SMTP_HOST,
-    port: parseInt(process.env.SMTP_PORT || '587', 10),
-    user: process.env.SMTP_USER,
-    pass: process.env.SMTP_PASS,
-    from: process.env.EMAIL_FROM || 'noreply@clinicbook.com',
+  resend: {
+    apiKey: process.env.RESEND_API_KEY || process.env.Resend_API,
+    from: process.env.EMAIL_FROM || 'onboarding@resend.dev',
   },
   
   dailyCo: {
@@ -86,7 +83,7 @@ const validateConfig = () => {
   if (!config.firebase.projectId) sandboxedServices.push('Firebase');
   if (!config.anthropic.apiKey) sandboxedServices.push('Anthropic');
   if (!config.dailyCo.apiKey) sandboxedServices.push('Daily.co');
-  if (!config.smtp.host) sandboxedServices.push('SMTP (Nodemailer)');
+  if (!config.resend.apiKey) sandboxedServices.push('Resend Email API');
 
   if (sandboxedServices.length > 0) {
     console.warn(`[CONFIG WARNING] The following services will operate in sandboxed/mock developer fallback mode: ${sandboxedServices.join(', ')}.`);

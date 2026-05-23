@@ -27,7 +27,7 @@ const seedDatabase = async () => {
     if (!adminExists) {
       console.log('[SEEDER] Super Admin account not found. Instantiating fresh profile...');
       const defaultAdmin = new ClinicOwner({
-        fullName: 'ClinicBook Super Admin',
+        name: 'ClinicBook Super Admin',
         email: superAdminEmail,
         password: 'SuperAdminSecurePassword123!', // Hashed automatically by the mongoose pre-save hook
         phone: '9999999999',
