@@ -21,6 +21,7 @@ import BlogArticlePage from './pages/public/BlogArticlePage';
 import CareersPage from './pages/public/CareersPage';
 import HelpPage from './pages/public/HelpPage';
 import HelpArticlePage from './pages/public/HelpArticlePage';
+import PricingPage from './pages/public/PricingPage';
 
 // Simple welcome screen using premium Tailwind CSS definitions
 const WelcomeScreen = () => {
@@ -128,6 +129,7 @@ function App() {
           <Route path="/blog" element={<BlogPage />} />
           <Route path="/blog/:slug" element={<BlogArticlePage />} />
           <Route path="/careers" element={<CareersPage />} />
+          <Route path="/pricing" element={<PricingPage />} />
           <Route path="/help" element={<HelpPage />} />
           <Route path="/help/:articleSlug" element={<HelpArticlePage />} />
 
