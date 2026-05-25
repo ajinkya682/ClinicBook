@@ -42,7 +42,6 @@ const PhoneInput = ({ value, onChange, error, placeholder = 'Enter mobile number
         <input
           type="text"
           inputMode="numeric"
-          pattern="[0-9]*"
           value={getFormattedValue()}
           onChange={handleInputChange}
           disabled={disabled}
