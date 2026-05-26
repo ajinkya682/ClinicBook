@@ -6,7 +6,6 @@ import compression from 'compression';
 import helmet from 'helmet';
 import cors from 'cors';
 import mongoSanitize from 'express-mongo-sanitize';
-import hpp from 'hpp';
 import rateLimit from 'express-rate-limit';
 import mongoose from 'mongoose';
 
@@ -94,8 +93,44 @@ app.use((req, res, next) => {
 // G. NoSQL Injection Shield - Strip Mongo '$' and '.' operator prefixes from inputs
 app.use(mongoSanitize());
 
-// H. HTTP Parameter Pollution Guard - Strip duplicate query parameters, whitelisting legit arrays
-app.use(hpp({
+// H. HTTP Parameter Pollution Guard - Express 5 In-Place Query Sanitization Guard
+const express5Hpp = (options = {}) => {
+  const whitelist = options.whitelist || [];
+  return (req, res, next) => {
+    if (req.query) {
+      const cleanQuery = {};
+      for (const key in req.query) {
+        if (Object.prototype.hasOwnProperty.call(req.query, key)) {
+          const value = req.query[key];
+          if (Array.isArray(value)) {
+            if (whitelist.includes(key)) {
+              cleanQuery[key] = value;
+            } else {
+              cleanQuery[key] = value[value.length - 1];
+            }
+          } else {
+            cleanQuery[key] = value;
+          }
+        }
+      }
+      
+      // Mutate in-place to avoid Express 5 read-only query setter exceptions
+      for (const key in req.query) {
+        if (Object.prototype.hasOwnProperty.call(req.query, key)) {
+          delete req.query[key];
+        }
+      }
+      for (const key in cleanQuery) {
+        if (Object.prototype.hasOwnProperty.call(cleanQuery, key)) {
+          req.query[key] = cleanQuery[key];
+        }
+      }
+    }
+    next();
+  };
+};
+
+app.use(express5Hpp({
   whitelist: ['tags', 'specialization', 'slots', 'status', 'date', 'rating'],
 }));
 

@@ -98,32 +98,27 @@ const ArticleSchema = new mongoose.Schema(
 );
 
 // Pre-save slug generator hook
-ArticleSchema.pre('save', async function (next) {
+ArticleSchema.pre('save', async function () {
   if (!this.isModified('title')) {
-    return next();
+    return;
   }
 
-  try {
-    const baseSlug = slugify(this.title, { lowercase: true, strict: true });
-    let proposedSlug = baseSlug;
-    let counter = 1;
-    let isUnique = false;
+  const baseSlug = slugify(this.title, { lowercase: true, strict: true });
+  let proposedSlug = baseSlug;
+  let counter = 1;
+  let isUnique = false;
 
-    while (!isUnique) {
-      const exists = await mongoose.models.Article.findOne({ slug: proposedSlug });
-      if (!exists || exists._id.equals(this._id)) {
-        isUnique = true;
-      } else {
-        proposedSlug = `${baseSlug}-${counter}`;
-        counter++;
-      }
+  while (!isUnique) {
+    const exists = await mongoose.models.Article.findOne({ slug: proposedSlug });
+    if (!exists || exists._id.equals(this._id)) {
+      isUnique = true;
+    } else {
+      proposedSlug = `${baseSlug}-${counter}`;
+      counter++;
     }
-
-    this.slug = proposedSlug;
-    next();
-  } catch (error) {
-    next(error);
   }
+
+  this.slug = proposedSlug;
 });
 
 // Indexes configuration

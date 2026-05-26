@@ -301,39 +301,34 @@ UserSchema.methods.getTier = function () {
 };
 
 // Pre-save referral code generator
-UserSchema.pre('save', async function (next) {
+UserSchema.pre('save', async function () {
   if (this.isModified('lifetimeBookings')) {
     this.tier = this.getTier();
   }
 
   if (this.referralCode) {
-    return next();
+    return;
   }
 
-  try {
-    let code = '';
-    let isUnique = false;
-    const namePrefix = (this.name || 'PAT')
-      .replace(/[^a-zA-Z]/g, '')
-      .substring(0, 3)
-      .toUpperCase();
+  let code = '';
+  let isUnique = false;
+  const namePrefix = (this.name || 'PAT')
+    .replace(/[^a-zA-Z]/g, '')
+    .substring(0, 3)
+    .toUpperCase();
 
-    // Collision check loop
-    while (!isUnique) {
-      const randChars = Math.random().toString(36).substring(2, 6).toUpperCase();
-      code = `${namePrefix}${randChars}`;
+  // Collision check loop
+  while (!isUnique) {
+    const randChars = Math.random().toString(36).substring(2, 6).toUpperCase();
+    code = `${namePrefix}${randChars}`;
 
-      const exists = await mongoose.models.User.findOne({ referralCode: code });
-      if (!exists) {
-        isUnique = true;
-      }
+    const exists = await mongoose.models.User.findOne({ referralCode: code });
+    if (!exists) {
+      isUnique = true;
     }
-
-    this.referralCode = code;
-    next();
-  } catch (error) {
-    next(error);
   }
+
+  this.referralCode = code;
 });
 
 // Indexing setups
