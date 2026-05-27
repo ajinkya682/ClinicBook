@@ -5,7 +5,6 @@ import morgan from 'morgan';
 import compression from 'compression';
 import helmet from 'helmet';
 import cors from 'cors';
-import mongoSanitize from 'express-mongo-sanitize';
 import rateLimit from 'express-rate-limit';
 import mongoose from 'mongoose';
 
@@ -91,7 +90,31 @@ app.use((req, res, next) => {
 });
 
 // G. NoSQL Injection Shield - Strip Mongo '$' and '.' operator prefixes from inputs
-app.use(mongoSanitize());
+const sanitizeObject = (obj) => {
+  if (obj instanceof Object) {
+    for (const key in obj) {
+      if (Object.prototype.hasOwnProperty.call(obj, key)) {
+        if (key.startsWith('$') || key.includes('.')) {
+          delete obj[key];
+        } else {
+          sanitizeObject(obj[key]);
+        }
+      }
+    }
+  }
+  return obj;
+};
+
+const express5MongoSanitize = () => {
+  return (req, res, next) => {
+    if (req.body) sanitizeObject(req.body);
+    if (req.query) sanitizeObject(req.query);
+    if (req.params) sanitizeObject(req.params);
+    next();
+  };
+};
+
+app.use(express5MongoSanitize());
 
 // H. HTTP Parameter Pollution Guard - Express 5 In-Place Query Sanitization Guard
 const express5Hpp = (options = {}) => {
