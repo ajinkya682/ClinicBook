@@ -21,16 +21,34 @@ if (accountSid && authToken) {
 }
 
 /**
+ * Formats a phone number to standard E.164 international format (+91XXXXXXXXXX)
+ * @param {String} phone Input phone number string
+ * @returns {String} Properly formatted E.164 string
+ */
+const formatE164 = (phone) => {
+  if (!phone) return '';
+  const cleaned = phone.replace(/\s+/g, ''); // strip spaces
+  if (cleaned.startsWith('+')) {
+    return cleaned;
+  }
+  if (cleaned.length === 10) {
+    return `+91${cleaned}`;
+  }
+  return `+${cleaned}`;
+};
+
+/**
  * Sends a transactional SMS alert using Twilio SMS API
  * @param {String} to Recipient number in international E.164 format (e.g. +91XXXXXXXXXX)
  * @param {String} messageBody Complete text body of the outbound SMS
  * @returns {Promise<Object>} The generated SMS delivery indicators
  */
 const sendSMS = async (to, messageBody) => {
+  const formattedTo = formatE164(to);
   const fromSMS = config.twilio.phoneNumber || '+1234567890';
 
   if (!isTwilioConfigured) {
-    console.log(`[TWILIO DEV-SANDBOX] [SEND SMS]\nFrom: ${fromSMS}\nTo: ${to}\nContent: ${messageBody}`);
+    console.log(`[TWILIO DEV-SANDBOX] [SEND SMS]\nFrom: ${fromSMS}\nTo: ${formattedTo}\nContent: ${messageBody}`);
     return { sid: `sandbox_sms_${Date.now()}`, status: 'queued', localDeveloperFallback: true };
   }
 
@@ -38,12 +56,12 @@ const sendSMS = async (to, messageBody) => {
     const info = await twilioClient.messages.create({
       body: messageBody,
       from: fromSMS,
-      to: to,
+      to: formattedTo,
     });
-    console.log(`[TWILIO] SMS successfully queued for ${to}. Message SID: ${info.sid}`);
+    console.log(`[TWILIO] SMS successfully queued for ${formattedTo}. Message SID: ${info.sid}`);
     return info;
   } catch (error) {
-    console.error(`[TWILIO ERROR] SMS delivery failed to ${to}:`, error.message);
+    console.error(`[TWILIO ERROR] SMS delivery failed to ${formattedTo}:`, error.message);
     throw error;
   }
 };
@@ -55,7 +73,8 @@ const sendSMS = async (to, messageBody) => {
  * @returns {Promise<Object>} Output transaction descriptors
  */
 const sendWhatsApp = async (to, messageBody) => {
-  const formattedTo = to.startsWith('whatsapp:') ? to : `whatsapp:${to}`;
+  const cleanNumber = to.replace('whatsapp:', '');
+  const formattedTo = `whatsapp:${formatE164(cleanNumber)}`;
   const fromWhatsApp = config.twilio.whatsappNumber || 'whatsapp:+14155238886'; // Default Twilio Sandbox sender number
 
   if (!isTwilioConfigured) {
@@ -84,19 +103,20 @@ const sendWhatsApp = async (to, messageBody) => {
  * @returns {Promise<Object>} Verification session descriptors
  */
 const sendOTP = async (to, channel = 'sms') => {
+  const formattedTo = formatE164(to);
   if (!isTwilioConfigured || !verifyServiceSid) {
-    console.log(`[TWILIO DEV-SANDBOX] [SEND OTP] Triggered verification OTP on ${to} via '${channel}'.`);
+    console.log(`[TWILIO DEV-SANDBOX] [SEND OTP] Triggered verification OTP on ${formattedTo} via '${channel}'.`);
     return { sid: `sandbox_otp_${Date.now()}`, status: 'pending', localDeveloperFallback: true };
   }
 
   try {
     const verification = await twilioClient.verify.v2
       .services(verifyServiceSid)
-      .verifications.create({ to: to, channel: channel });
-    console.log(`[TWILIO] OTP verification session initiated on ${to}. Status: ${verification.status}`);
+      .verifications.create({ to: formattedTo, channel: channel });
+    console.log(`[TWILIO] OTP verification session initiated on ${formattedTo}. Status: ${verification.status}`);
     return verification;
   } catch (error) {
-    console.error(`[TWILIO ERROR] OTP generation failed on ${to}:`, error.message);
+    console.error(`[TWILIO ERROR] OTP generation failed on ${formattedTo}:`, error.message);
     throw error;
   }
 };
@@ -108,8 +128,9 @@ const sendOTP = async (to, channel = 'sms') => {
  * @returns {Promise<Object>} Verification status results
  */
 const verifyOTP = async (to, code) => {
+  const formattedTo = formatE164(to);
   if (!isTwilioConfigured || !verifyServiceSid) {
-    console.log(`[TWILIO DEV-SANDBOX] [VERIFY OTP] Validating code '${code}' for phone: ${to}.`);
+    console.log(`[TWILIO DEV-SANDBOX] [VERIFY OTP] Validating code '${code}' for phone: ${formattedTo}.`);
     
     // In local sandbox environment, code '123456' or '111111' triggers positive approvals
     if (code === '123456' || code === '111111') {
@@ -124,11 +145,11 @@ const verifyOTP = async (to, code) => {
   try {
     const check = await twilioClient.verify.v2
       .services(verifyServiceSid)
-      .verificationChecks.create({ to: to, code: code });
-    console.log(`[TWILIO] Verification checked completed for ${to}. Result: ${check.status}`);
+      .verificationChecks.create({ to: formattedTo, code: code });
+    console.log(`[TWILIO] Verification checked completed for ${formattedTo}. Result: ${check.status}`);
     return { status: check.status, valid: check.status === 'approved' };
   } catch (error) {
-    console.error(`[TWILIO ERROR] OTP check session failed for ${to}:`, error.message);
+    console.error(`[TWILIO ERROR] OTP check session failed for ${formattedTo}:`, error.message);
     throw error;
   }
 };
