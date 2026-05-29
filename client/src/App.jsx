@@ -25,7 +25,7 @@ import PricingPage from './pages/public/PricingPage';
 
 // Simple welcome screen using premium Tailwind CSS definitions
 const WelcomeScreen = () => {
-  const { theme, toggleTheme } = useAuthStore();
+  const { theme, toggleTheme, user, userType } = useAuthStore();
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white transition-colors duration-300 flex flex-col items-center justify-center p-4">
@@ -53,10 +53,14 @@ const WelcomeScreen = () => {
         {/* Branding Title */}
         <div className="space-y-3">
           <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight bg-gradient-to-r from-teal-600 to-indigo-600 bg-clip-text text-transparent">
-            ClinicBook Diagnostic Core
+            {user ? `Welcome back, ${user.name || 'Valued Member'}!` : 'ClinicBook Diagnostic Core'}
           </h1>
           <p className="text-slate-500 dark:text-slate-400 font-medium text-lg max-w-lg mx-auto">
-            Multi-channel healthcare transactional ecosystem powered by Gemini and Twilio.
+            {user ? (
+              <span>Logged in as <span className="font-bold text-teal-600 dark:text-teal-400 capitalize">{userType || user.role || 'patient'}</span>. Explore your secure healthcare portal.</span>
+            ) : (
+              'Multi-channel healthcare transactional ecosystem powered by Gemini and Twilio.'
+            )}
           </p>
         </div>
 
@@ -143,6 +147,7 @@ function App() {
           <Route path="/legal/cookies" element={<CookiePolicyPage />} />
 
           {/* Diagnostic Core View */}
+          <Route path="/dashboard" element={<WelcomeScreen />} />
           <Route path="/diagnostic" element={<WelcomeScreen />} />
         </Routes>
       </Router>
