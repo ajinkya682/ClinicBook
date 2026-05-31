@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { HeartPulse, Send, CheckCircle } from 'lucide-react';
+import { Send, CheckCircle } from 'lucide-react';
 import axios from 'axios';
+import navbarLogo from '../../../assets/images/navbar_logo.png';
 
 const FooterSection = () => {
   const [email, setEmail] = useState('');
@@ -103,13 +104,12 @@ const FooterSection = () => {
           
           {/* Column 1: Logo & Description */}
           <div className="space-y-5">
-            <Link to="/" className="flex items-center gap-2.5">
-              <div className="p-2 bg-gradient-to-tr from-teal-500 to-emerald-500 rounded-xl shadow-md shadow-teal-500/20">
-                <HeartPulse className="h-5 w-5 text-white" />
-              </div>
-              <span className="text-xl font-extrabold tracking-tight text-white">
-                Clinic<span className="text-teal-400">Book</span>
-              </span>
+            <Link to="/" className="flex items-center">
+              <img
+                src={navbarLogo}
+                alt="ClinicBook"
+                className="h-8 w-auto object-contain brightness-0 invert"
+              />
             </Link>
             <p className="text-sm text-slate-400 leading-relaxed max-w-sm">
               India's most trusted healthcare consultation platform. Finding doctors, booking slots, and securing health archives are now fully simplified.
