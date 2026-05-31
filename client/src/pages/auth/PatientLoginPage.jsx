@@ -8,6 +8,7 @@ import apiClient from '../../lib/api';
 import useAuthStore from '../../store/authStore';
 import PhoneInput from '../../components/forms/PhoneInput';
 import OTPInput from '../../components/forms/OTPInput';
+import logoImg from '../../assets/images/logo.png';
 
 const PatientLoginPage = () => {
   const navigate = useNavigate();
@@ -100,16 +101,21 @@ const PatientLoginPage = () => {
     }
   };
 
-  // 3. Submit profile fields (Onboarding)
-  const handleCompleteProfile = async (e) => {
+  // 3. Hydrate complete Patient Profile Details
+  const handleHydrateProfile = async (e) => {
     e.preventDefault();
     setProfileError({});
-    
+
+    // Client-side schema constraints verification
     const errors = {};
-    if (!profileData.name.trim()) {
-      errors.name = 'Full name is required.';
+    if (!profileData.name.trim()) errors.name = 'Full name is required.';
+    if (!profileData.email.trim()) {
+      errors.email = 'Email address is required.';
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(profileData.email)) {
+      errors.email = 'Please provide a valid email structure.';
     }
-    
+    if (!profileData.dateOfBirth) errors.dateOfBirth = 'Date of birth is required.';
+
     if (Object.keys(errors).length > 0) {
       setProfileError(errors);
       return;
@@ -117,22 +123,16 @@ const PatientLoginPage = () => {
 
     setIsLoading(true);
     try {
-      const response = await apiClient.post('/auth/profile/complete', {
-        name: profileData.name.trim(),
-        email: profileData.email.trim() || undefined,
-        dateOfBirth: profileData.dateOfBirth || undefined,
-        gender: profileData.gender || undefined,
-      });
-
+      const response = await apiClient.put('/auth/profile/complete', profileData);
       if (response.data?.success) {
-        // Update user state inside Zustand
+        toast.success('Profile hydrated! Welcome to the ClinicBook ecosystem.');
+        // Update user state values in Zustand store
         useAuthStore.getState().mergeTempUser(response.data.user);
-        toast.success('Your profile onboarding is complete!');
         navigate('/');
       }
     } catch (err) {
       console.error(err);
-      const errMsg = err.response?.data?.message || 'Failed to complete profile registration. Please verify your fields.';
+      const errMsg = err.response?.data?.message || 'Hydration failed. Please review your entries.';
       toast.error(errMsg);
     } finally {
       setIsLoading(false);
@@ -142,8 +142,8 @@ const PatientLoginPage = () => {
   // Animation layout variant bounds
   const slideVariants = {
     initial: { opacity: 0, x: 50 },
-    enter: { opacity: 1, x: 0, transition: { duration: 0.3, ease: 'easeOut' } },
-    exit: { opacity: 0, x: -50, transition: { duration: 0.25, ease: 'easeIn' } },
+    enter: { opacity: 1, x: 0, transition: { duration: 0.3 } },
+    exit: { opacity: 0, x: -50, transition: { duration: 0.2 } },
   };
 
   return (
@@ -156,13 +156,12 @@ const PatientLoginPage = () => {
 
       <div className="relative w-full max-w-lg">
         {/* Logo and branding statement */}
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center p-3.5 bg-gradient-to-tr from-teal-500 to-emerald-500 rounded-2xl shadow-lg shadow-teal-500/20 mb-4 animate-pulse">
-            <HeartPulse className="h-8 w-8 text-white" />
-          </div>
-          <h2 className="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-            Clinic<span className="text-teal-600 dark:text-teal-400">Book</span>
-          </h2>
+        <div className="text-center mb-8 flex flex-col items-center justify-center">
+          <img 
+            src={logoImg} 
+            alt="ClinicBook" 
+            className="h-12 w-auto object-contain mb-4 animate-pulse"
+          />
           <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
             Frictionless medical consultations, zero password hassles.
           </p>

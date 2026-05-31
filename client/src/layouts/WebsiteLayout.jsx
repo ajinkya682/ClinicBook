@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { NavLink, Link, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X, Sun, Moon } from 'lucide-react';
+import { Menu, X, Sun, Moon, HeartPulse } from 'lucide-react';
 import useAuthStore from '../store/authStore';
 import FooterSection from '../pages/landing/sections/FooterSection';
-import navbarLogo from '../assets/images/navbar_logo.png';
+import logoImg from '../assets/images/logo.png';
 
 /**
  * Premium Website Layout wrapper for all public-facing landing and marketing pages.
@@ -64,12 +64,12 @@ const WebsiteLayout = ({ children }) => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between">
             
-            {/* Left: Premium Image Logo */}
-            <Link to="/" className="flex items-center group">
-              <img
-                src={navbarLogo}
-                alt="ClinicBook"
-                className="h-8 md:h-10 w-auto object-contain transition-transform duration-200 group-hover:scale-[1.02] dark:invert dark:brightness-150"
+            {/* Left: Premium Brand Logo */}
+            <Link to="/" className="flex items-center gap-2.5 group">
+              <img 
+                src={logoImg} 
+                alt="ClinicBook" 
+                className="h-9 w-auto object-contain transition-transform duration-200 group-hover:scale-[1.02]"
               />
             </Link>
 

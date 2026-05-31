@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Send, CheckCircle } from 'lucide-react';
+import { HeartPulse, Send, CheckCircle } from 'lucide-react';
 import axios from 'axios';
-import navbarLogo from '../../../assets/images/navbar_logo.png';
+import logoImg from '../../../assets/images/logo.png';
 
 const FooterSection = () => {
   const [email, setEmail] = useState('');
@@ -104,11 +104,11 @@ const FooterSection = () => {
           
           {/* Column 1: Logo & Description */}
           <div className="space-y-5">
-            <Link to="/" className="flex items-center">
-              <img
-                src={navbarLogo}
-                alt="ClinicBook"
-                className="h-8 w-auto object-contain brightness-0 invert"
+            <Link to="/" className="flex items-center gap-2.5 group">
+              <img 
+                src={logoImg} 
+                alt="ClinicBook" 
+                className="h-9 w-auto object-contain transition-transform duration-200 group-hover:scale-[1.02]"
               />
             </Link>
             <p className="text-sm text-slate-400 leading-relaxed max-w-sm">
